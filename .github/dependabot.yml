@@ -7,6 +7,10 @@ updates:
     groups:
       tooling:
         patterns: ["*"]
+    ignore:
+      # typescript-eslint takes TypeScript up to 6.0, and the group can't be installed with a newer one.
+      - dependency-name: typescript
+        versions: [">=6.1"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
