@@ -27,13 +27,13 @@ One decision is open. The ordinary tests, written from the rules alone, catch th
 
 ## What's proved
 
-| Claim                                                                                         | Where the contract is                 | State  |
-| --------------------------------------------------------------------------------------------- | ------------------------------------- | ------ |
-| A. No conflicts                                                                               | `lamps`                               | Proved |
-| B. No shortcuts                                                                               | `start`                               | Proved |
-| C. Any input, any memory                                                                      | `step`, `lamps`, `start`              | Proved |
-| D. Nobody is forgotten                                                                        | `start`                               | Proved |
-| Each line that `signal` prints is the right answer to the lines it has read, to its last call | `main` in `prover/signal/src/main.rt` | Proved |
+| Claim                                                                                                                   | Where the contract is                 | State  |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------ |
+| A. No conflicts                                                                                                         | `lamps`                               | Proved |
+| B. No shortcuts                                                                                                         | `start`                               | Proved |
+| C. Any input, any memory                                                                                                | `step`, `lamps`, `start`              | Proved |
+| D. Nobody is forgotten                                                                                                  | `start`                               | Proved |
+| Each line that `signal` prints is the right answer to the lines it has read, and it comes before `signal` asks for more | `main` in `prover/signal/src/main.rt` | Proved |
 
 `prover/controller/specs/Rules.antt` is the file to read first. It says what must hold, in terms of the lights alone.
 

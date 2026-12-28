@@ -16,7 +16,7 @@ All of these need Docker, and a first run downloads 2.5 GB. Run one at a time.
 | `npm run prove`      | Checks every proof and builds `every_case` and `signal`              | 1 minute      |
 | `npm run prove:bugs` | Builds 12 planted bugs, which all have to be refused                 | 4 minutes     |
 | `npm run try:signal` | Compares `signal` with the JavaScript model on long and odd inputs   | Half a minute |
-| `npm run try:verify` | Runs the download's one command on a good copy and on eight bad ones | 7 minutes     |
+| `npm run try:verify` | Runs the download's one command on a good copy and on eight bad ones | 6 minutes     |
 
 `prove`, `prove:bugs` and `try:verify` take `-- --save`, which updates `evidence/`. After a change to the controller:
 

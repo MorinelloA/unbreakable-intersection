@@ -25,11 +25,11 @@ The build with only 600 MB of memory skips `verify.sh`'s own check of the memory
 
 On 8 processor threads:
 
-| Memory for the container | Time               |
-| ------------------------ | ------------------ |
-| 19 GB                    | 53 to 96 seconds, depending on how busy the disk is |
-| 3 GB                     | 1 minute 39 seconds |
-| 2 GB                     | 2 minutes 30 seconds |
-| 1 GB                     | Not done after 4 minutes, when it was stopped by hand |
+| Memory for the container | Time |
+| --- | --- |
+| 19 GB | 41 to 96 seconds, depending on how busy the disk is |
+| 3 GB | 99 seconds |
+| 2 GB | 109 to 150 seconds |
+| 1 GB | Not done after 4 minutes, when it was stopped by hand |
 
 The image is a 2.5 GB download and takes 12 GB on the disk. The check writes another 8 GB while it runs, and Docker deletes that at the end.
