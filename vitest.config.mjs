@@ -7,7 +7,7 @@ export default defineConfig({
       {
         test: {
           name: "core",
-          include: ["tests/{core,engines,model,tools}/**/*.test.mjs"],
+          include: ["tests/{core,engines,model,ordinary,tools}/**/*.test.mjs"],
           environment: "node",
         },
       },

@@ -113,12 +113,18 @@ export default defineConfig(
     plugins: { vitest },
     rules: {
       ...vitest.configs.recommended.rules,
-      "vitest/expect-expect": "error",
+      // The ordinary suite checks the lights through its own `expectLights`, which calls `expect`.
+      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expectLights"] }],
       "vitest/no-disabled-tests": "error",
       "vitest/no-focused-tests": "error",
       // A describe block holds tests and isn't a function to keep short. Each test inside still is.
       "max-lines-per-function": "off",
     },
+  },
+  {
+    // Its tests are in suite.mjs, because they run on more than one controller.
+    files: ["tests/ordinary/ordinary.test.mjs"],
+    rules: { "sonarjs/no-empty-test-file": "off" },
   },
   {
     // Both rules guard servers that take names from strangers. These run on a developer's computer,

@@ -1,6 +1,6 @@
 --- a/prover/controller/src/lib.rt
 +++ b/prover/controller/src/lib.rt
-@@ -60,7 +60,12 @@ pub fn step(state: u32, input: u32) -> u32
+@@ -68,7 +68,12 @@ pub fn step(state: u32, input: u32) -> u32
          return pack(stage, phase, if ticks < 12 { ticks + 1 } else { 12 }, last, waiting);
      }
      match phase {
