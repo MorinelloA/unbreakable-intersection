@@ -1,0 +1,47 @@
+{
+  "name": "unbreakable-intersection",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A four-way intersection whose signal controller is proved correct, beside a twin with one bug.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "layers": "depcruise site tests tools --config .dependency-cruiser.cjs",
+    "deadcode": "knip --production && knip",
+    "dupes": "jscpd",
+    "markup": "html-validate \"{site,tools}/**/*.html\"",
+    "honest": "node tools/checks/honest-proofs.mjs",
+    "private": "node tools/checks/private-details.mjs",
+    "check": "node tools/run-together.mjs lint format:check typecheck test layers deadcode dupes markup honest private",
+    "audit:deps": "npm audit --json | node tools/checks/audit-gate.mjs high",
+    "licenses": "npm query \"*\" | node tools/checks/licenses.mjs",
+    "scan": "node tools/checks/scan.mjs",
+    "check:full": "npm run check && node tools/run-together.mjs audit:deps licenses scan"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/eslint-plugin": "1.6.28",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.15.0",
+    "eslint-plugin-security": "4.2.1",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "happy-dom": "21.0.4",
+    "html-validate": "11.30.0",
+    "jscpd": "5.4.3",
+    "knip": "6.48.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.1"
+  }
+}

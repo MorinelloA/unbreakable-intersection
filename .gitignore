@@ -16,8 +16,7 @@ release/*.tar.gz
 # The write-up belongs to another site
 portfolio/
 
-# Local tool settings and IDE state
-.claude/
+# Local settings of editors
 .vscode/
 .idea/
 

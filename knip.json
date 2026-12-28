@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "site/core/*.mjs!",
+    "tools/*.mjs",
+    "tools/checks/*.mjs",
+    "tools/toolchain-check/browser/*.mjs"
+  ],
+  "project": [
+    "site/**/*.mjs!",
+    "model/**/*.mjs",
+    "tests/**/*.mjs",
+    "e2e/**/*.mjs",
+    "tools/**/*.mjs"
+  ],
+  "ignoreExportsUsedInFile": true
+}

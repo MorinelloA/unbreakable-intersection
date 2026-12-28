@@ -1,0 +1,8 @@
+{
+  "threshold": 3,
+  "minTokens": 60,
+  "path": ["site", "tests", "tools"],
+  "format": ["javascript", "css", "markup", "bash"],
+  "reporters": ["console"],
+  "gitignore": true
+}

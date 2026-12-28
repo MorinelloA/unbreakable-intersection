@@ -1,0 +1,12 @@
+node_modules
+coverage
+reports
+dist
+out
+evidence
+release
+playwright-report
+test-results
+.*/
+!.github/
+package-lock.json
