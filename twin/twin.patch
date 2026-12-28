@@ -1,0 +1,16 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -60,7 +60,12 @@ pub fn step(state: u32, input: u32) -> u32
+         return pack(stage, phase, if ticks < 12 { ticks + 1 } else { 12 }, last, waiting);
+     }
+     match phase {
+-        GO => pack(stage, CLEARING, 1, last, waiting),
++        // Everyone else is already stopped, so the next arm with a siren can go at once.
++        GO => if stage >= SIREN_N && sirens != 0 {
++            pack(SIREN_N + first_siren(sirens), GO, 1, last, waiting)
++        } else {
++            pack(stage, CLEARING, 1, last, waiting)
++        },
+         CLEARING => pack(stage, ALL_RED, 1, last, waiting),
+         _ => choose(stage, ticks, last, waiting, sirens),
+     }

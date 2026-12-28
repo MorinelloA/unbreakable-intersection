@@ -1,0 +1,3 @@
+module(name = "unbreakable_intersection")
+
+bazel_dep(name = "rattle")

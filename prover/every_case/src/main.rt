@@ -1,0 +1,39 @@
+//! Writes out what the controller answers in every state that it can reach, for all 512 inputs.
+//!
+//! The browser's engine is built by another compiler, which checks no proofs. So its answers are compared
+//! with these, which come from the proved build.
+//!
+//! The output is numbers of four bytes, lowest byte first. For each state, in the order that a search from
+//! `start` finds them, it has the state, its `lamps`, and then what `step` gives for inputs 0 to 511.
+
+#![dialect(Rust)]
+
+use std::io::Write;
+
+const INPUTS: u32 = 512;
+const STATES: usize = 62400;
+
+fn main() {
+    let first = controller::start();
+    let mut found = vec![false; STATES];
+    found[first as usize] = true;
+    let mut states = vec![first];
+    let mut done = 0;
+    let mut output = std::io::stdout().lock();
+    while done < states.len() {
+        let state = states[done];
+        done += 1;
+        let mut answers = Vec::new();
+        answers.extend_from_slice(&state.to_le_bytes());
+        answers.extend_from_slice(&controller::lamps(state).to_le_bytes());
+        for input in 0..INPUTS {
+            let next = controller::step(state, input);
+            answers.extend_from_slice(&next.to_le_bytes());
+            if !found[next as usize] {
+                found[next as usize] = true;
+                states.push(next);
+            }
+        }
+        output.write_all(&answers).expect("the output should take every answer");
+    }
+}

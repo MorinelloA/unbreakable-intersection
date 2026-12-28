@@ -1,0 +1,292 @@
+//! The signal controller of a four-way intersection. `docs/rules.md` has the rules that it follows.
+//!
+//! A state is one number, and a step is one second. Call `start` once, then `step` with each second's
+//! input, and show what `lamps` gives.
+//!
+//! Every contract is proved when this crate is built. `specs/Rules.antt` says what must always hold, in
+//! terms of the lights alone. `specs/Signal.antt` says what each function computes.
+
+#![targets("x86_64-linux")]
+#![total]
+
+// The stages. The first five each serve the request with the same number, and take turns in this order.
+const NS_LEFT: u32 = 0;
+const NS_STRAIGHT: u32 = 1;
+const EW_LEFT: u32 = 2;
+const EW_STRAIGHT: u32 = 3;
+const WALK: u32 = 4;
+const SIREN_N: u32 = 5;
+const SIREN_E: u32 = 6;
+const SIREN_S: u32 = 7;
+const SIREN_W: u32 = 8;
+const RESTART: u32 = 9;
+
+// The phases that a stage goes through.
+const GO: u32 = 0;
+const CLEARING: u32 = 1;
+const ALL_RED: u32 = 2;
+
+// What each arm's straight light is worth in `lamps`, and how many times that its other two are.
+const N: u32 = 1;
+const E: u32 = 64;
+const S: u32 = 4096;
+const W: u32 = 262144;
+const LEFT: u32 = 4;
+const CROSSWALK: u32 = 16;
+
+/// Each state is a number below this.
+const STATES: u32 = 62400;
+
+/// The first of the restart's ten ticks.
+pub fn start() -> u32
+    ensures value { result ≡ specs.start }
+{
+    pack(RESTART, ALL_RED, 1, WALK, 0)
+}
+
+/// The state one second later. The input's lowest five bits are requests, and the next four are the arms
+/// whose siren is on. The rest don't count.
+pub fn step(state: u32, input: u32) -> u32
+    ensures value { result ≡ specs.step state input }
+{
+    if !is_valid(state) {
+        return start();
+    }
+    let (stage, phase, ticks) = (stage_of(state), phase_of(state), ticks_of(state));
+    let last = last_of(state);
+    let (asked, sirens) = (input % 32, input / 32 % 16);
+    let waiting = remember(stage, phase, state % 32, asked);
+    if !is_over(stage, phase, ticks, waiting, asked, sirens) {
+        return pack(stage, phase, if ticks < 12 { ticks + 1 } else { 12 }, last, waiting);
+    }
+    match phase {
+        GO => pack(stage, CLEARING, 1, last, waiting),
+        CLEARING => pack(stage, ALL_RED, 1, last, waiting),
+        _ => choose(stage, ticks, last, waiting, sirens),
+    }
+}
+
+/// What the twelve lights show. Each has two bits: 0 is red, 1 is yellow or a countdown, 2 is green or WALK.
+pub fn lamps(state: u32) -> u32
+    ensures value { result ≡ specs.lamps state }
+{
+    if !is_valid(state) {
+        return 0;
+    }
+    match phase_of(state) {
+        GO => 2 * lights(stage_of(state)),
+        CLEARING => lights(stage_of(state)),
+        _ => 0,
+    }
+}
+
+/// The lights that a stage turns on, each worth one.
+fn lights(stage: u32) -> u32
+    ensures value { result ≡ specs.lights stage }
+{
+    match stage {
+        NS_LEFT => LEFT * (N + S),
+        NS_STRAIGHT => N + S,
+        EW_LEFT => LEFT * (E + W),
+        EW_STRAIGHT => E + W,
+        WALK => CROSSWALK * (N + E + S + W),
+        SIREN_N => N + LEFT * N,
+        SIREN_E => E + LEFT * E,
+        SIREN_S => S + LEFT * S,
+        SIREN_W => W + LEFT * W,
+        _ => 0,
+    }
+}
+
+/// The requests that wait, with this tick's. While a stage is in Go, its own doesn't count.
+fn remember(stage: u32, phase: u32, waiting: u32, asked: u32) -> u32
+    requires { stage < 10 }
+    ensures value { result ≡ specs.remember stage phase waiting asked }
+{
+    if phase == GO {
+        waiting | without(asked, stage)
+    } else {
+        waiting | asked
+    }
+}
+
+/// Whether a phase has lasted long enough.
+fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+    requires { stage < 10 }
+    ensures value { result ≡ specs.is_over stage phase ticks waiting asked sirens }
+{
+    match phase {
+        GO => is_go_over(stage, ticks, waiting, asked, sirens),
+        CLEARING => ticks >= clearing_ticks(stage),
+        _ => ticks >= all_red_ticks(stage),
+    }
+}
+
+/// Whether a green or a WALK ends. The requests that wait don't include the stage's own.
+fn is_go_over(stage: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+    requires { stage < 10 }
+    ensures value { result ≡ specs.is_go_over stage ticks waiting asked sirens }
+{
+    if sirens != 0 {
+        !has_straight_green(stage, sirens)
+    } else if stage == WALK {
+        ticks >= 5
+    } else if stage >= SIREN_N {
+        ticks >= 4
+    } else {
+        waiting != 0 && ticks >= 4 && (ticks >= 12 || !has(asked, stage))
+    }
+}
+
+/// Whether a stage's Go gives an arm with a siren a straight green.
+fn has_straight_green(stage: u32, sirens: u32) -> bool
+    requires { stage < 10 }
+    ensures value { result ≡ specs.has_straight_green stage sirens }
+{
+    match stage {
+        NS_STRAIGHT => has(sirens, 0) || has(sirens, 2),
+        EW_STRAIGHT => has(sirens, 1) || has(sirens, 3),
+        _ => stage >= SIREN_N && has(sirens, stage - SIREN_N),
+    }
+}
+
+/// How long a stage's yellow or countdown lasts.
+fn clearing_ticks(stage: u32) -> u32
+    ensures value { result ≡ specs.clearing_ticks stage }
+{
+    if stage == WALK { 8 } else { 3 }
+}
+
+/// How long all red lasts, at least.
+fn all_red_ticks(stage: u32) -> u32
+    ensures value { result ≡ specs.all_red_ticks stage }
+{
+    if stage == RESTART { 10 } else { 2 }
+}
+
+/// What follows all red: a siren's stage, or else the next request's, or else more all red.
+fn choose(stage: u32, ticks: u32, last: u32, waiting: u32, sirens: u32) -> u32
+    requires { (stage < 10) × (ticks < 13) × (last < 5) × (waiting < 32) }
+    ensures value { result ≡ specs.choose stage ticks last waiting sirens }
+{
+    if sirens != 0 {
+        return pack(SIREN_N + first_siren(sirens), GO, 1, last, waiting);
+    }
+    if waiting == 0 {
+        return pack(stage, ALL_RED, ticks, last, waiting);
+    }
+    let request = next_request(last, waiting);
+    pack(request, GO, 1, request, without(waiting, request))
+}
+
+/// The first arm with a siren, in the order N, E, S, W.
+fn first_siren(sirens: u32) -> u32
+    ensures value { result ≡ specs.first_siren sirens }
+{
+    if has(sirens, 0) {
+        0
+    } else if has(sirens, 1) {
+        1
+    } else if has(sirens, 2) {
+        2
+    } else {
+        3
+    }
+}
+
+/// The first request that waits, going around from the one after the last that was served.
+fn next_request(last: u32, waiting: u32) -> u32
+    requires { last < 5 }
+    ensures value { result ≡ specs.next_request last waiting }
+{
+    let mut offset = 1;
+    while offset < 5 {
+        let request = (last + offset) % 5;
+        if has(waiting, request) {
+            return request;
+        }
+        offset += 1;
+    }
+    last
+}
+
+fn has(bits: u32, index: u32) -> bool
+    requires { index < 32 }
+    ensures value { result ≡ specs.has bits index }
+{
+    (bits >> index) % 2 == 1
+}
+
+fn without(bits: u32, index: u32) -> u32
+    requires { index < 32 }
+    ensures value { result ≡ specs.without bits index }
+{
+    if has(bits, index) { bits - (1 << index) } else { bits }
+}
+
+/// Whether a run from `start` can reach a state.
+fn is_valid(state: u32) -> bool
+    ensures value { result ≡ specs.valid state }
+{
+    if state >= STATES {
+        return false;
+    }
+    let (stage, phase, ticks) = (stage_of(state), phase_of(state), ticks_of(state));
+    let (last, waiting) = (last_of(state), state % 32);
+    if ticks == 0 || ticks > longest(stage, phase) {
+        return false;
+    }
+    if stage == RESTART {
+        return phase == ALL_RED && last == WALK && (ticks > 1 || waiting == 0);
+    }
+    if stage >= SIREN_N {
+        return true;
+    }
+    // Its own request can only wait again from the second tick of Clearing on.
+    let can_wait = phase == ALL_RED || phase == CLEARING && ticks > 1;
+    last == stage && (can_wait || !has(waiting, stage))
+}
+
+/// The most ticks that a phase counts.
+fn longest(stage: u32, phase: u32) -> u32
+    ensures value { result ≡ specs.longest stage phase }
+{
+    match phase {
+        GO => if stage == WALK { 5 } else { 12 },
+        CLEARING => clearing_ticks(stage),
+        _ => all_red_ticks(stage),
+    }
+}
+
+/// Puts a state together. `ticks` is how many ticks the phase has lasted with this one, `last` is the
+/// request that was served last, and `waiting` has one bit for each request that waits.
+fn pack(stage: u32, phase: u32, ticks: u32, last: u32, waiting: u32) -> u32
+    requires { (stage < 10) × (phase < 3) × (ticks < 13) × (last < 5) × (waiting < 32) }
+    ensures value { result ≡ specs.pack stage phase ticks last waiting }
+{
+    waiting + 32 * (last + 5 * (ticks + 13 * (phase + 3 * stage)))
+}
+
+fn stage_of(state: u32) -> u32
+    ensures value { result ≡ state / 6240 }
+{
+    state / 6240
+}
+
+fn phase_of(state: u32) -> u32
+    ensures value { result ≡ state / 2080 % 3 }
+{
+    state / 2080 % 3
+}
+
+fn ticks_of(state: u32) -> u32
+    ensures value { result ≡ state / 160 % 13 }
+{
+    state / 160 % 13
+}
+
+fn last_of(state: u32) -> u32
+    ensures value { result ≡ state / 32 % 5 }
+{
+    state / 32 % 5
+}
