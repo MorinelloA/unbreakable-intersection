@@ -14,7 +14,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "layers": "depcruise site tests tools --config .dependency-cruiser.cjs",
+    "layers": "depcruise site model tests tools --config .dependency-cruiser.cjs",
     "deadcode": "knip --production && knip",
     "dupes": "jscpd",
     "markup": "html-validate \"{site,tools}/**/*.html\"",
