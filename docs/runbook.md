@@ -83,7 +83,7 @@ npm run build
 npx wrangler deploy
 ```
 
-**6. The live check.** It runs all the browser tests on the live page. They also fail if the page asks any other site for something.
+**6. The live check.** Wait a minute after the deploy, because some of Cloudflare's machines get the new files later than others. Then this runs all the browser tests on the live page. They also fail if the page asks any other site for something.
 
 ```sh
 npm run check:live
