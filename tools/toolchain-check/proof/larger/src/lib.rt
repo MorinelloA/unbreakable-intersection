@@ -1,0 +1,12 @@
+//! A ten-line function with a contract. prove.sh proves it, then swaps the comparison and expects a refusal.
+
+#[total]
+pub fn larger(x: u32, y: u32) -> u32
+    ensures { (x ≤ result) × (y ≤ result) × ((result ≡ x) ⊎ (result ≡ y)) }
+{
+    if x < y {
+        y
+    } else {
+        x
+    }
+}

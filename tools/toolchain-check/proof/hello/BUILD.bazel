@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "hello",
+    # A retry with fewer optimizations would change the bytes, so the build fails instead.
+    fallback = False,
+    deps = [
+        "//larger",
+        "@rattle//library/std",
+    ],
+)

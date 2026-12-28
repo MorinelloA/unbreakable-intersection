@@ -26,11 +26,11 @@ The results are a static page at `tonyt908.com/intersection/`, and `signal`, a s
 
 ## Pinned versions
 
-| What | Version |
-|---|---|
-| Rattle, official source | `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
+| What                      | Version                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Rattle, official source   | `3237c1496bb7566637d2bacf51c67d8c984d4e56`                                                                          |
 | Proofs and Linux programs | `ghcr.io/rattle-tools/rattle:0.2.0-full`, `sha256:63a26ab8cb51849f2247d9e47f4b2af3a6fcb786e558e908f761bcdba9cdddc8` |
-| Browser build | `second-state/rattle` at `7c9fda7dd665934c6ed9636d4ce4ba3a4a00b990` |
+| Browser build             | `second-state/rattle` at `7c9fda7dd665934c6ed9636d4ce4ba3a4a00b990`                                                 |
 
 The image and the browser compiler are unofficial, so they stay pinned and inside Docker. Proofs run with the network off.
 
@@ -56,13 +56,13 @@ controller ─┬─► Rattle image, ─┬─► every-case ──────
 
 The JavaScript is split into parts, and the checks enforce the split:
 
-| Part | Where | Rule |
-|---|---|---|
-| Traffic | `site/core/sim/` | Never touches the page, the clock or the network. Uses only basic arithmetic and square roots, so a run is the same in every browser |
-| Engine | `site/core/engine.mjs` | The only route to a controller: `start`, `step` and `lamps` |
-| Checker | `site/core/checker.mjs` | Imports nothing |
-| Page | `site/app/` | The only part that touches the browser |
-| Model | `model/` | Nothing under `site/` may import it |
+| Part    | Where                   | Rule                                                                                                                                 |
+| ------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Traffic | `site/core/sim/`        | Never touches the page, the clock or the network. Uses only basic arithmetic and square roots, so a run is the same in every browser |
+| Engine  | `site/core/engine.mjs`  | The only route to a controller: `start`, `step` and `lamps`                                                                          |
+| Checker | `site/core/checker.mjs` | Imports nothing                                                                                                                      |
+| Page    | `site/app/`             | The only part that touches the browser                                                                                               |
+| Model   | `model/`                | Nothing under `site/` may import it                                                                                                  |
 
 - **One home for the lights' order and names:** `site/core/lights.mjs`. The checker and the model keep their own copies on purpose, and comparing them with `every-case` catches a mix-up.
 - **Size limits are errors, not advice:** 600 lines per file, 80 per function, and a cognitive complexity of 15. The page starts out split into `scene/`, `controls`, `replay`, `check-all` and `panels`.
@@ -71,12 +71,12 @@ The JavaScript is split into parts, and the checks enforce the split:
 
 **What gets proved.** `specs/Rules.antt` is the one file a skeptic has to read. It says which lights conflict and what a list of lights must look like, and it never mentions stages or timers. How long a light has shown its color is counted from the list itself.
 
-| Claim | The contract in words | On | Planted bugs it must refuse |
-|---|---|---|---|
-| A | For any 32-bit state, no two conflicting lights are on | `lamps` | E/W straight lights during N/S straight |
-| B | For any inputs from `start`: green leads to exactly 3 yellow ticks, WALK to exactly 8 countdown ticks, and a light turns green only if every conflicting light was red for the 2 ticks before | `start` | Siren shortens the yellow, shortens the countdown, or ends WALK with no countdown. All red lasts 1 tick. The twin's bug |
-| C | Any two 32-bit numbers give a valid state, with no panic and always an answer. An invalid state leads to 10 ticks of all red | `step` | Restart lasts 9 |
-| D | With no siren on, a car's green comes within 75 ticks of its request and WALK within 77. One siren held alone gets a straight green within 11 | `start` | One extra: the 12-tick limit removed |
+| Claim | The contract in words                                                                                                                                                                         | On      | Planted bugs it must refuse                                                                                             |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| A     | For any 32-bit state, no two conflicting lights are on                                                                                                                                        | `lamps` | E/W straight lights during N/S straight                                                                                 |
+| B     | For any inputs from `start`: green leads to exactly 3 yellow ticks, WALK to exactly 8 countdown ticks, and a light turns green only if every conflicting light was red for the 2 ticks before | `start` | Siren shortens the yellow, shortens the countdown, or ends WALK with no countdown. All red lasts 1 tick. The twin's bug |
+| C     | Any two 32-bit numbers give a valid state, with no panic and always an answer. An invalid state leads to 10 ticks of all red                                                                  | `step`  | Restart lasts 9                                                                                                         |
+| D     | With no siren on, a car's green comes within 75 ticks of its request and WALK within 77. One siren held alone gets a straight green within 11                                                 | `start` | One extra: the 12-tick limit removed                                                                                    |
 
 **How it's built**
 
@@ -101,11 +101,11 @@ The JavaScript is split into parts, and the checks enforce the split:
 
 ## The checks
 
-| Command | When | What it runs |
-|---|---|---|
-| `npm run check` | After every step. Should take about a minute | Lint with zero warnings, formatting, strict types on the JavaScript, the split above, unused code, copied code under 3%, page markup, and the unit tests with coverage limits |
-| `npm run check:full` | Before each checkpoint | All of that, plus the page build, browser tests with accessibility scans, known vulnerabilities, licenses, leaked secrets, security lint, shell scripts and the GitHub workflow |
-| `npm run prove` | After a change under `prover/` | Every proof, in the pinned image with the network off. `npm run prove:bugs` adds the planted bugs |
+| Command              | When                                         | What it runs                                                                                                                                                                    |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`      | After every step. Should take about a minute | Lint with zero warnings, formatting, strict types on the JavaScript, the split above, unused code, copied code under 3%, page markup, and the unit tests with coverage limits   |
+| `npm run check:full` | Before each checkpoint                       | All of that, plus the page build, browser tests with accessibility scans, known vulnerabilities, licenses, leaked secrets, security lint, shell scripts and the GitHub workflow |
+| `npm run prove`      | After a change under `prover/`               | Every proof, in the pinned image with the network off. `npm run prove:bugs` adds the planted bugs                                                                               |
 
 - **Coverage limits:** 85% of lines and 70% of branches in `site/core` and `model`, and 75% and 68% in `site/app`.
 - **Honest proofs:** a check fails if anything under `prover/` says `proved = False`, `unproved` or `axioms`, or if a public function gains a `requires`. Test builds skip proofs with a compiler switch instead.
@@ -228,19 +228,19 @@ If step 2 can't work, or the two builds differ, stop. If only step 4 fails after
 
 ## Files
 
-| Path | What it holds |
-|---|---|
-| `prover/controller/` | The controller: `src/lib.rt`, `specs/Rules.antt`, `specs/Signal.antt`, `lemmas/`, `proofs/` |
-| `prover/signal/`, `prover/every_case/` | The two Linux programs |
-| `twin/twin.patch`, `bugs/` | The twin's one change, and the other planted bugs |
-| `model/` | The JavaScript model. Tests only |
-| `site/core/`, `site/app/`, `site/engines/` | Traffic, engine and checker. The page. The two `.wasm` files and their checksums |
-| `tests/`, `e2e/` | Unit tests and browser tests |
-| `tools/` | Scripts that prove, build, plant bugs, check and pack |
-| `download/` | `verify.sh`, the download's README and the sample input |
-| `evidence/` | Saved output of every check |
-| `release/` | The archive (not in git), its checksum and the release notes |
-| `docs/` | The rules, the runbook and decision records |
+| Path                                       | What it holds                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `prover/controller/`                       | The controller: `src/lib.rt`, `specs/Rules.antt`, `specs/Signal.antt`, `lemmas/`, `proofs/` |
+| `prover/signal/`, `prover/every_case/`     | The two Linux programs                                                                      |
+| `twin/twin.patch`, `bugs/`                 | The twin's one change, and the other planted bugs                                           |
+| `model/`                                   | The JavaScript model. Tests only                                                            |
+| `site/core/`, `site/app/`, `site/engines/` | Traffic, engine and checker. The page. The two `.wasm` files and their checksums            |
+| `tests/`, `e2e/`                           | Unit tests and browser tests                                                                |
+| `tools/`                                   | Scripts that prove, build, plant bugs, check and pack                                       |
+| `download/`                                | `verify.sh`, the download's README and the sample input                                     |
+| `evidence/`                                | Saved output of every check                                                                 |
+| `release/`                                 | The archive (not in git), its checksum and the release notes                                |
+| `docs/`                                    | The rules, the runbook and decision records                                                 |
 
 ## Finished means
 

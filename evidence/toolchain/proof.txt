@@ -1,0 +1,38 @@
+# The first of two clean builds: a ten-line function, and a program that uses it. Proofs on, network off.
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Analyzed target //larger:larger (168 packages loaded, 6992 targets configured).
+INFO: Found 1 target...
+Target //larger:larger up-to-date:
+  bazel-bin/external/rattle+/library/core/core.rtb
+  bazel-bin/larger/larger.rtb
+  bazel-bin/external/rattle+/library/core/core.rts
+  bazel-bin/larger/larger.rts
+  bazel-bin/external/rattle+/library/core/core.rtg
+  bazel-bin/larger/larger.rtg
+  bazel-bin/external/rattle+/library/core/core.rto
+  bazel-bin/larger/larger.rto
+  bazel-bin/larger/larger.rti
+  bazel-bin/larger/larger.rtc
+  bazel-bin/external/rattle+/library/core/core.tests.theorem
+  bazel-bin/external/rattle+/library/core/core.typing
+  bazel-bin/larger/larger.tests.theorem
+  bazel-bin/larger/larger.typing
+INFO: Elapsed time: 32.669s, Critical Path: 22.81s
+INFO: 22 processes: 11 disk cache hit, 2 internal, 9 processwrapper-sandbox.
+INFO: Build completed successfully, 22 total actions
+rattle-check: OK: every proof obligation was discharged.
+PROVED: larger, in 33 s
+rattle-build: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Analyzed target //hello:hello (7 packages loaded, 1311 targets configured).
+INFO: Found 1 target...
+Target //hello:hello up-to-date:
+  bazel-bin/hello/hello
+INFO: Elapsed time: 21.208s, Critical Path: 20.36s
+INFO: 48 processes: 38 disk cache hit, 5 internal, 5 processwrapper-sandbox.
+INFO: Build completed successfully, 48 total actions
+rattle-build: built /out/first.hello
+PROVED: hello, which uses larger, in 22 s more
+RAN: hello ended with 42
+6b22787b20e68c0de1afd1b07e782330d39f5b0c0e8385decf156a8a9660565b  /out/first.hello
+REFUSED: the broken function, with exit code 1
+MEMORY: at most 11303 MiB

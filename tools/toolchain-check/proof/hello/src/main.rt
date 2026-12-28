@@ -1,0 +1,10 @@
+//! Proves its exit status from the other crate's contract alone.
+
+#![targets("x86_64-linux")]
+
+#[total]
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    larger::larger(41, 42) as u8
+}

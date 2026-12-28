@@ -1,0 +1,38 @@
+# The same function with its comparison swapped. The build refuses it, and gives values that break it.
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Analyzed target //larger:larger (168 packages loaded, 6992 targets configured).
+ERROR: /tmp/first-broken/larger/BUILD.bazel:3:15: Checking the theorem of //larger:larger failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //larger:larger) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name larger --output bazel-out/k8-fastbuild/bin/larger/larger.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+error: `larger` has goals that its tactic doesn't prove
+ --> larger/src/lib.rt:4:1
+  |
+4 | pub fn larger(x: u32, y: u32) -> u32
+  | ^
+      this-call : ThisCall
+      args : { x : ℕ; y : ℕ; }
+      ranges : { x : args.x < (2 ^ 32); y : args.y < (2 ^ 32); }
+      if-y-x : { value : ℕ; branch :
+      | inl way
+        if-y-x : { is : args.y < args.x; }
+        value-is : if-y-x.value ≡ args.y
+      | inr way
+        if-y-x : { is : args.x ≤ args.y; }
+        value-is : if-y-x.value ≡ args.x
+      }
+      ranges-if-y-x : { value : if-y-x.value < (2 ^ 32); }
+    goal returns, line 11 : ⟦(x ≤ result) × (y ≤ result) × ((result ≡ x) ⊎ (result ≡ y))⟧ where x = args.x, y = args.y, result = if-y-x.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.x known.if-y-x.value`, at `known.args.x` = `1`, `known.if-y-x.value` = `0`, `known.args.y` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.larger.crate.needs use larger-returns-goal
+      pub larger-returns {𝓁} : larger-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      larger-returns known = grind_qf
+found 1 error
+Target //larger:larger failed to build
+INFO: Elapsed time: 12.101s, Critical Path: 4.76s
+INFO: 21 processes: 12 disk cache hit, 3 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

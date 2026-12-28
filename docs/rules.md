@@ -15,19 +15,19 @@ pub fn lamps(state: u32) -> u32
 Each arm (N, E, S, W) has a straight light, which also covers right turns, a left arrow, and a crosswalk. There is no right on red. That makes 12 lights, numbered like this:
 
 | Arm | Straight | Left arrow | Crosswalk |
-|---|---|---|---|
-| N | 0 | 1 | 2 |
-| E | 3 | 4 | 5 |
-| S | 6 | 7 | 8 |
-| W | 9 | 10 | 11 |
+| --- | -------- | ---------- | --------- |
+| N   | 0        | 1          | 2         |
+| E   | 3        | 4          | 5         |
+| S   | 6        | 7          | 8         |
+| W   | 9        | 10         | 11        |
 
 `lamps` gives two bits per light, with light 0 in the lowest two:
 
-| Value | Car light | Crosswalk |
-|---|---|---|
-| 0 | Red | Don't walk |
-| 1 | Yellow | Countdown |
-| 2 | Green | WALK |
+| Value | Car light | Crosswalk  |
+| ----- | --------- | ---------- |
+| 0     | Red       | Don't walk |
+| 1     | Yellow    | Countdown  |
+| 2     | Green     | WALK       |
 
 ## Conflicts
 
@@ -39,14 +39,14 @@ A light is on when it's green, WALK, yellow or counting down.
 
 Nine bits per tick, lowest first. All other bits are ignored.
 
-| Bit | Meaning |
-|---|---|
-| 0 | A car is waiting for N/S left |
-| 1 | A car is waiting for N/S straight |
-| 2 | A car is waiting for E/W left |
-| 3 | A car is waiting for E/W straight |
-| 4 | The walk button is pressed |
-| 5 to 8 | A siren is on N, E, S, W |
+| Bit    | Meaning                           |
+| ------ | --------------------------------- |
+| 0      | A car is waiting for N/S left     |
+| 1      | A car is waiting for N/S straight |
+| 2      | A car is waiting for E/W left     |
+| 3      | A car is waiting for E/W straight |
+| 4      | The walk button is pressed        |
+| 5 to 8 | A siren is on N, E, S, W          |
 
 ## Stages
 

@@ -1,0 +1,6 @@
+"""The smallest project with the download's shape: a proved crate, and a proved program that uses it."""
+
+module(name = "toolchain_check")
+
+# The proof image says where Rattle is, in /etc/bazel.bazelrc.
+bazel_dep(name = "rattle")
