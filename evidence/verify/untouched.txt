@@ -1,0 +1,5 @@
+Rattle is checking every proof and building signal. This takes one to three minutes.
+SHA-256 of the program here:      bd791efd930abf423bbc68422eefd1bcaff0d14cdd663729716efc3e4c50e12c
+SHA-256 of the one it just built: bd791efd930abf423bbc68422eefd1bcaff0d14cdd663729716efc3e4c50e12c
+PASS: every proof holds, and this source builds exactly the signal in this folder
+exit 0

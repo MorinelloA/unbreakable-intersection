@@ -1,0 +1,3 @@
+cp: cannot stat '/project/prover/controller/lemmas/Bits.antt': No such file or directory
+FAIL: prover/controller/lemmas/Bits.antt can't be copied
+exit 2

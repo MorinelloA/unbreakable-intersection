@@ -1,0 +1,2 @@
+FAIL: this isn't the Rattle image that README.md names
+exit 2

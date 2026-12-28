@@ -1,0 +1,23 @@
+Rattle is checking every proof and building signal. This takes one to three minutes.
+[28 / 65] Checking the logic of @rattle//bazel:checked_linux_logic; 1s disk-cache ... (2 actions, 0 running)
+[29 / 65] Checking the contracts of @rattle//library/core:core; 2s disk-cache
+[30 / 65] [Prepa] Checking the contracts of //controller:controller ... (4 actions, 0 running)
+[33 / 65] [Sched] Checking the theorem of //controller:controller.tests; Downloading external/rattle+/bazel/checked_logic/RattleContracts.Limits.oantt ... (7 actions, 0 running)
+[35 / 65] [Sched] Checking the theorem of //controller:controller.tests; Downloading external/rattle+/bazel/checked_logic/RattleDescriptions.Pointers.oantt ... (8 actions, 0 running)
+[36 / 65] [Sched] Checking the theorem of //controller:controller.tests ... (7 actions, 0 running)
+[36 / 65] [Sched] Checking the theorem of //controller:controller.tests; 4s ... (7 actions, 0 running)
+[37 / 65] [Sched] Checking the theorem of //controller:controller.tests; Downloading external/rattle+/bazel/checked_logic/carried/RattleCallTable.Base.Bits.rests; 6s ... (7 actions, 0 running)
+[40 / 65] [Sched] Checking the theorem of //controller:controller.tests; 7s ... (7 actions, 0 running)
+[41 / 65] [Sched] Checking the theorem of //controller:controller.tests; 9s ... (7 actions, 0 running)
+[43 / 65] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[46 / 65] Checking the contracts of //controller:controller; 2s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[46 / 65] Checking the contracts of //controller:controller; 4s disk-cache, processwrapper-sandbox ... (7 actions, 1 running)
+[47 / 65] Checking the contracts of //controller:controller; 6s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[47 / 65] Checking the contracts of //controller:controller; 42s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[47 / 65] Checking the contracts of //controller:controller; 76s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+
+Server terminated abruptly (error code: 14, error message: 'Socket closed', log file: '/home/ubuntu/.cache/bazel/_bazel_ubuntu/e5acbcdc4e996000f1b4405e628746b9/server/jvm.out')
+
+rattle-build: build failed (exit 37): see the messages above.
+FAIL: the build stopped before Rattle could decide, perhaps for lack of memory
+exit 2

@@ -1,0 +1,2 @@
+FAIL: Docker has 1024 MB of memory free, and this takes 2000
+exit 2
