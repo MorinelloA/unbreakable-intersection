@@ -14,6 +14,9 @@ export const RED = 0;
 export const YELLOW = 1;
 export const GREEN = 2;
 
+/** How many ticks a crosswalk counts down. */
+export const COUNTDOWN = 8;
+
 /**
  * The number of a light.
  * @param {number} arm 0 to 3, in the order of `ARMS`.

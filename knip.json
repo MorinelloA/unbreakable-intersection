@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "site/core/**/*.mjs!",
+    "site/app/main.mjs!",
+    "site/app/check-worker.mjs!",
     "tools/*.mjs",
     "tools/checks/*.mjs",
     "tools/toolchain-check/browser/*.mjs"

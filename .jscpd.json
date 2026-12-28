@@ -1,7 +1,7 @@
 {
   "threshold": 3,
   "minTokens": 60,
-  "path": ["site", "model", "tests", "tools"],
+  "path": ["site", "model", "tests", "e2e", "tools"],
   "format": ["javascript", "css", "markup", "bash"],
   "reporters": ["console"],
   "gitignore": true

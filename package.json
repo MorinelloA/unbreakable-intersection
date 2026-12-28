@@ -14,10 +14,14 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "layers": "depcruise site model tests tools --config .dependency-cruiser.cjs",
+    "layers": "depcruise site model tests e2e tools --config .dependency-cruiser.cjs",
     "deadcode": "knip --production && knip",
     "dupes": "jscpd",
     "markup": "html-validate \"{site,tools}/**/*.html\"",
+    "build": "node tools/build.mjs",
+    "preview": "npm run build && wrangler dev --port 4173",
+    "e2e": "playwright test",
+    "soak": "node tools/soak.mjs",
     "honest": "node tools/checks/honest-proofs.mjs",
     "private": "node tools/checks/private-details.mjs",
     "prove": "node tools/prove.mjs",
@@ -28,10 +32,15 @@
     "audit:deps": "npm audit --json | node tools/checks/audit-gate.mjs high",
     "licenses": "npm query \"*\" | node tools/checks/licenses.mjs",
     "scan": "node tools/checks/scan.mjs",
+    "mutation": "stryker run",
     "check:full": "npm run check && node tools/run-together.mjs audit:deps licenses scan"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "26.6.6",
     "@vitest/coverage-v8": "5.1.1",
     "@vitest/eslint-plugin": "1.6.28",
@@ -46,6 +55,10 @@
     "prettier": "3.10.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "playwright-core": "1.64.0"
   }
 }

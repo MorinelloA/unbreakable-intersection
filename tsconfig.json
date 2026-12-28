@@ -17,5 +17,14 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["site", "model", "tests", "e2e", "tools", "vitest.config.mjs"]
+  "include": [
+    "site",
+    "model",
+    "tests",
+    "e2e",
+    "tools",
+    "vitest.config.mjs",
+    "vitest.mutation.config.mjs",
+    "playwright.config.mjs"
+  ]
 }

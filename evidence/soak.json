@@ -1,0 +1,20 @@
+{
+  "hours": 24,
+  "proved": {
+    "presses": 397560,
+    "vehicles": 57694,
+    "crashes": 0,
+    "hoursWithABrokenRule": 0,
+    "hitsOnFoot": 0,
+    "onFootAtRed": 0,
+    "closestCall": 0.25
+  },
+  "twin": {
+    "presses": 397560,
+    "vehicles": 72805,
+    "crashes": 3923,
+    "hoursWithABrokenRule": 24,
+    "hitsOnFoot": 0,
+    "onFootAtRed": 0
+  }
+}

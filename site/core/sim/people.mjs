@@ -5,9 +5,8 @@ import { STEP } from "./driving.mjs";
 import { CROSSWALK, ROAD, turned } from "./roads.mjs";
 
 export const WALKING_SPEED = 1.6;
-/** How many people a crosswalk holds at each end while they wait. */
-const PLACES = 4;
-export const PEOPLE_PER_CROSSWALK = 2 * PLACES;
+/** The places at each end of a crosswalk where someone can wait, two to a row. */
+const SPOTS = Object.freeze([0, 1, 2, 3]);
 
 /** Where they start to walk, from the middle of the road, and how far apart two rows are. */
 const FIRST_ROW = ROAD + 0.9;
@@ -61,16 +60,33 @@ export class People {
   #count = 0;
 
   /**
+   * The first free place at an end of a crosswalk, if there is one.
+   * @param {number} arm
+   * @param {1 | -1} side
+   */
+  #freeSpot(arm, side) {
+    const taken = this.walkers
+      .filter((walker) => walker.arm === arm && walker.side === side && !walker.hasStarted)
+      .map(({ spot }) => spot);
+    return SPOTS.find((spot) => !taken.includes(spot));
+  }
+
+  /**
+   * @param {number} arm
+   * @param {1 | -1} side
+   */
+  hasRoom(arm, side) {
+    return this.#freeSpot(arm, side) !== undefined;
+  }
+
+  /**
    * Brings someone to an end of a crosswalk, if there's room to wait.
    * @param {number} arm
    * @param {1 | -1} side
    * @param {number} look
    */
   send(arm, side, look) {
-    const taken = this.walkers
-      .filter((walker) => walker.arm === arm && walker.side === side && !walker.hasStarted)
-      .map(({ spot }) => spot);
-    const spot = [0, 1, 2, 3].find((free) => !taken.includes(free));
+    const spot = this.#freeSpot(arm, side);
     if (spot === undefined) return false;
     const along = FIRST_ROW + ROWS_APART * Math.floor(spot / 2);
     /** @type {Walker} */

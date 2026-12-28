@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { INPUTS } from "../../site/core/every-case.mjs";
 import { readJson } from "../../tools/lib/json.mjs";
 
 /** @typedef {import("../../site/core/every-case.mjs").Controller} Controller */
@@ -8,6 +7,8 @@ import { readJson } from "../../tools/lib/json.mjs";
  * Everything that a controller answers, in the order and the form that prover/every_case writes it: for each
  * state that it can reach, the state, its lamps, and the next state for each input. Two controllers with the
  * same list are the same on every case.
+ *
+ * The browser tests run it inside the page, so it uses nothing from outside itself.
  * @param {Controller} controller
  */
 export function answersOf(controller) {
@@ -16,7 +17,7 @@ export function answersOf(controller) {
   /** @type {number[][]} */
   const answers = [];
   for (const state of states) {
-    const nexts = Array.from({ length: INPUTS }, (_, input) => controller.step(state, input));
+    const nexts = Array.from({ length: 512 }, (_, input) => controller.step(state, input));
     answers.push([state, controller.lamps(state), ...nexts]);
     for (const next of nexts) {
       if (known.has(next)) continue;

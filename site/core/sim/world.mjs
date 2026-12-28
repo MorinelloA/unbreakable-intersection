@@ -1,10 +1,11 @@
 // One intersection: a controller, its lights, and everyone who goes by them. It counts steps and never looks
 // at a clock, so the same seed and the same orders always lead to the same positions.
 import { watch } from "../checker.mjs";
+import { COUNTDOWN, CROSSWALK, YELLOW, lightAt } from "../lights.mjs";
 import { STEPS_PER_TICK } from "./driving.mjs";
 import { People } from "./people.mjs";
 import { Random } from "./random.mjs";
-import { CARS, SIRENS, Traffic } from "./traffic.mjs";
+import { CARS, CARS_PER_ARM, SIRENS, Traffic } from "./traffic.mjs";
 
 /** @typedef {import("../every-case.mjs").Controller} Controller */
 /** @typedef {import("../checker.mjs").History} History */
@@ -77,6 +78,37 @@ export class World {
 
   get ticks() {
     return Math.floor(this.steps / STEPS_PER_TICK);
+  }
+
+  /**
+   * What a crosswalk counts down to, or 0 if it doesn't. It follows from the lights that were on.
+   * @param {number} arm
+   */
+  countdown(arm) {
+    const light = lightAt(arm, CROSSWALK);
+    const { colors, ages } = this.#history;
+    return colors.at(light) === YELLOW ? COUNTDOWN + 1 - (ages.at(light) ?? 0) : 0;
+  }
+
+  /**
+   * Whether there's room for one more car or siren on an arm, or one more walker on a corner.
+   * @param {"car" | "siren" | "walker"} what
+   * @param {number} side
+   */
+  hasRoomFor(what, side) {
+    if (what === "car") return this.traffic.carsOn(side) < CARS_PER_ARM;
+    if (what === "siren") return !this.traffic.hasSiren(side);
+    return this.people.hasRoom(side, 1) || this.people.hasRoom((side + 1) % 4, -1);
+  }
+
+  /**
+   * Sends one more, if there's room.
+   * @param {"car" | "siren" | "walker"} what
+   * @param {number} side
+   */
+  send(what, side) {
+    if (what === "car") return this.sendCar(side);
+    return what === "siren" ? this.sendSiren(side) : this.sendWalker(side);
   }
 
   /**

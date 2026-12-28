@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CROSSWALK, GREEN, INPUT, RED, YELLOW } from "../../../site/core/lights.mjs";
 import { STEP, STEPS_PER_TICK } from "../../../site/core/sim/driving.mjs";
-import { PEOPLE_PER_CROSSWALK, People } from "../../../site/core/sim/people.mjs";
+import { People } from "../../../site/core/sim/people.mjs";
 import { CROSSWALK as EDGES, ROAD } from "../../../site/core/sim/roads.mjs";
 import { everyLight } from "../../support/worlds.mjs";
 
@@ -83,7 +83,7 @@ describe("people at a crosswalk", () => {
     const sent = Array.from({ length: 5 }, () => people.send(3, 1, 0));
     expect(sent).toEqual([true, true, true, true, false]);
     for (let place = 0; place < 4; place++) people.send(3, -1, 0);
-    expect(people.walkers).toHaveLength(PEOPLE_PER_CROSSWALK);
+    expect(people.walkers).toHaveLength(8);
     expect(new Set(people.walkers.map(({ x, y }) => `${x} ${y}`)).size).toBe(8);
     expect(people.send(CROSSWALK, 1, 0)).toBe(true);
   });

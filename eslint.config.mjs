@@ -122,11 +122,6 @@ export default defineConfig(
     },
   },
   {
-    // Its tests are in suite.mjs, because they run on more than one controller.
-    files: ["tests/ordinary/ordinary.test.mjs"],
-    rules: { "sonarjs/no-empty-test-file": "off" },
-  },
-  {
     // Both rules guard servers that take names from strangers. These run on a developer's computer,
     // on the files they're pointed at, with the git and docker that are installed there.
     files: ["tools/**/*.mjs", "tests/**/*.mjs", "e2e/**/*.mjs"],
