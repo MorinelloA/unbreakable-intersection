@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 3dab8ee7-a8e2-449e-bc3a-20aafb736aba
+INFO: Invocation ID: 0cb490ac-4dd1-4c45-bd55-eb0565c5edd6
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -8,7 +8,7 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
-[20 / 22] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
@@ -44,10 +44,9 @@ error: `all_red_ticks` has goals that its tactic doesn't prove
       all_red_ticks-returns known = grind_qf
 
 found 1 error
-[21 / 22] checking cached actions
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 6.106s, Critical Path: 5.81s
+INFO: Elapsed time: 7.075s, Critical Path: 6.73s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

@@ -2,7 +2,6 @@
 // and the proof has to refuse the same ones in the real controller.
 import {
   ALL_RED,
-  CLEARING,
   Controller,
   FIRST_SIREN,
   GO,
@@ -82,7 +81,7 @@ class Twin extends Controller {
    */
   afterGo(state, sirens) {
     const isSiren = state.stage >= FIRST_SIREN && state.stage < RESTART;
-    if (!isSiren || sirens === 0) return { ...state, phase: CLEARING, ticks: 1 };
+    if (!isSiren || state.ticks < 4 || sirens === 0) return super.afterGo(state, sirens);
     const arm = [0, 1, 2, 3].findIndex((bit) => Math.floor(sirens / 2 ** bit) % 2 === 1);
     return { ...state, stage: FIRST_SIREN + arm, phase: GO, ticks: 1 };
   }

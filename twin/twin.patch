@@ -5,8 +5,8 @@
      }
      match phase {
 -        GO => pack(stage, CLEARING, 1, last, waiting),
-+        // Everyone else is already stopped, so the next arm with a siren can go at once.
-+        GO => if stage >= SIREN_N && sirens != 0 {
++        // It had its green and everyone else is already stopped, so the next arm with a siren can go at once.
++        GO => if stage >= SIREN_N && ticks >= 4 && sirens != 0 {
 +            pack(SIREN_N + first_siren(sirens), GO, 1, last, waiting)
 +        } else {
 +            pack(stage, CLEARING, 1, last, waiting)

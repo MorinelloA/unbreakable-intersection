@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: af3d9a63-8daf-4f22-b2be-4c22e1ff07e3
+INFO: Invocation ID: 78bf88fe-1125-42a8-8d4f-789bd1d5c229
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -46,7 +46,7 @@ error: `all_red_ticks` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 7.401s, Critical Path: 7.08s
+INFO: Elapsed time: 7.381s, Critical Path: 7.02s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

@@ -20,7 +20,7 @@ Each bug was built three ways:
 | [All red lasts 1 tick](all-red-lasts-1/) | B | `all_red_ticks` | N's straight light turns green when S's left arrow has been red for only one tick |
 | [Restart lasts 9](restart-lasts-9/) | C | `all_red_ticks` | A car that comes on the ninth tick gets its green on the tenth |
 | [E/W straight also lights during N/S straight](cross-traffic/) | A | `lights` | N and E have a straight green at once |
-| [The twin's bug](twin/) | B | `step` | A siren on N, and then one on E instead. N's straight light goes from green to red |
+| [The twin's bug](twin/) | B | `step` | A siren on N stops, and three ticks later one comes on E. N's straight light goes from green to red |
 | [A green has no limit while cars keep coming](green-has-no-limit/) | D | `is_go_over` | Someone presses the walk button as a car comes on N/S left. Cars keep coming there, and WALK never does |
 
 The inputs are the shortest that break the rule. They are in `bugs/NAME/Refuted.antt`, the latest first.

@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 100d0cb2-9a5b-4506-bbe8-feba4fa6dfab
+INFO: Invocation ID: a99f74a2-4396-4735-9188-90245201941c
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -25,7 +25,7 @@ Target //controller:controller up-to-date:
   bazel-bin/external/rattle+/library/core/core.typing
   bazel-bin/controller/controller.tests.theorem
   bazel-bin/controller/controller.typing
-INFO: Elapsed time: 5.945s, Critical Path: 5.62s
+INFO: Elapsed time: 5.885s, Critical Path: 5.58s
 INFO: 8 processes: 1 action cache hit, 1 internal, 7 processwrapper-sandbox.
 INFO: Build completed successfully, 8 total actions
 rattle-check: OK: every proof obligation was discharged.

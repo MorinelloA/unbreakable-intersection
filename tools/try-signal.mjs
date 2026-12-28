@@ -27,7 +27,7 @@ const longRun = Array.from({ length: LONG }, () =>
   random() < 64 ? random() : random() & random(),
 );
 const quiet = Array.from({ length: 9 }, () => 0);
-const twinTrigger = [...quiet, 32, 64];
+const twinTrigger = [...quiet, 32, 0, 0, 0, 64];
 
 /**
  * Files to read. `inputs` are the ticks that it has to answer, and `rest` is what comes after their lines.

@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 695e9e0e-a214-4ef2-94b2-30368b2098eb
+INFO: Invocation ID: 79019e64-069d-4fd9-a032-c1a0f24df3dc
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -30,7 +30,7 @@ error: `rw`: no occurrence of the path's left endpoint in the hypothesis's type.
 found 2 errors
 Target //signal:signal failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 4.529s, Critical Path: 3.98s
+INFO: Elapsed time: 4.849s, Critical Path: 4.32s
 INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

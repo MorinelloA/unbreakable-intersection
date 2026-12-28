@@ -4,9 +4,9 @@ Read this first, then `plan.md`. Update it at the end of each phase.
 
 ## Now
 
-**Checkpoint: review the proofs.** Phases 0 to 6 are done. Nothing on the page starts before the review.
+**Phase 7: the page.** The proofs were reviewed on December 28, 2026.
 
-One decision is open. The ordinary tests, written from the rules alone, catch the twin: it fails 6 of 98. `docs/twin.md` has the two ways to go on.
+The twin got a narrower bug in that review, because the ordinary tests caught its first one. `docs/twin.md` has the story.
 
 ## Phases
 
@@ -19,8 +19,8 @@ One decision is open. The ordinary tests, written from the rules alone, catch th
 | 4. The controller in Rattle             | Done, December 27, 2026 |
 | 5. Prove A, B, C, then D                | Done, December 27, 2026 |
 | 6. `signal`, the download               | Done, December 27, 2026 |
-| Checkpoint: review the proofs           | Waiting for the review  |
-| 7. The page                             |                         |
+| Checkpoint: review the proofs           | Done, December 28, 2026 |
+| 7. The page                             | In progress             |
 | 8. Check the page                       |                         |
 | 9. The release folder                   |                         |
 | Checkpoint: review the page and release |                         |
@@ -49,7 +49,7 @@ Each was worked out on paper first. The JavaScript model confirmed it by trying 
 | Longest wait for a car                 | 75 ticks  |
 | Longest wait for a walker              | 77 ticks  |
 | Longest wait for one siren held alone  | 11 ticks  |
-| Shortest way to trigger the twin's bug | 11 ticks  |
+| Shortest way to trigger the twin's bug | 14 ticks  |
 
 ## Evidence
 

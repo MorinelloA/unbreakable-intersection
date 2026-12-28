@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 454008b8-bf48-4079-a98c-79b80f9004f7
+INFO: Invocation ID: c25b8c53-e6f2-4f14-9646-e6952aad1753
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -60,7 +60,7 @@ error: as printed, the two types differ only where one has `known.if-not-has_sta
 found 5 errors
 Target //signal:signal failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 3.577s, Critical Path: 3.24s
+INFO: Elapsed time: 3.866s, Critical Path: 3.47s
 INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

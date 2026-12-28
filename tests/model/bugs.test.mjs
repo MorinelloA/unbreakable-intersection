@@ -38,11 +38,11 @@ describe("the checker refuses every planted bug, with the shortest way to show i
       "North straight and East straight were on together",
       [...NOTHING, 2],
     ],
-    // Nine ticks of no input, a siren on N, then a siren on E instead.
+    // A siren on N that stops, and one on E three ticks later.
     [
       "the twin's bug",
       "North straight went from green to red with no yellow",
-      [...NOTHING, 32, 64],
+      [...NOTHING, 32, 0, 0, 0, 64],
     ],
   ];
 

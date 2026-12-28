@@ -18,10 +18,10 @@ describe("the twin's engine", () => {
     LONG,
   );
 
-  it("is refused by the checker, for nine empty ticks, a siren on N and then one on E", () => {
+  it("is refused by the checker, for a siren on N that stops and one on E three ticks later", () => {
     expect(finish(everyCase(twin)).broken).toEqual({
       rule: "North straight went from green to red with no yellow",
-      inputs: [0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 64],
+      inputs: [0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 0, 0, 0, 64],
     });
   });
 });
