@@ -1,0 +1,204 @@
+# Unpack it in an empty folder, and run signal on the sample input
+
+> tar -xzf signal-1.0.0.tar.gz
+exit code 0
+
+> docker run --rm --network none -v "${PWD}:/project:ro" ubuntu:24.04 sh -c "/project/signal < /project/crash-the-twin.txt"
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+YYRRRRRRRRRR
+YYRRRRRRRRRR
+YYRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RGRRRRRGRRRR
+RGRRRRRGRRRR
+RGRRRRRGRRRR
+exit code 0
+
+> ./signal < crash-the-twin.txt
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+GGRRRRRRRRRR
+YYRRRRRRRRRR
+YYRRRRRRRRRR
+YYRRRRRRRRRR
+RRRRRRRRRRRR
+RRRRRRRRRRRR
+RGRRRRRGRRRR
+RGRRRRRGRRRR
+RGRRRRRGRRRR
+exit code 0
+
+# The one command, on the download as it is
+
+> docker run --rm --network none -v "${PWD}:/project:ro" ghcr.io/rattle-tools/rattle@sha256:63a26ab8cb51849f2247d9e47f4b2af3a6fcb786e558e908f761bcdba9cdddc8 sh /project/verify.sh
+Rattle is checking every proof and building signal. This takes one to three minutes.
+SHA-256 of the program here:      bd791efd930abf423bbc68422eefd1bcaff0d14cdd663729716efc3e4c50e12c
+SHA-256 of the one it just built: bd791efd930abf423bbc68422eefd1bcaff0d14cdd663729716efc3e4c50e12c
+PASS: every proof holds, and this source builds exactly the signal in this folder
+exit code 0
+
+# With one byte of signal changed
+
+> docker run --rm --network none -v "${PWD}:/project:ro" ghcr.io/rattle-tools/rattle@sha256:63a26ab8cb51849f2247d9e47f4b2af3a6fcb786e558e908f761bcdba9cdddc8 sh /project/verify.sh
+Rattle is checking every proof and building signal. This takes one to three minutes.
+SHA-256 of the program here:      aff50767c4e63209ffedad8242076f789465319d048b890bb74c52e020fe17b5
+SHA-256 of the one it just built: bd791efd930abf423bbc68422eefd1bcaff0d14cdd663729716efc3e4c50e12c
+FAIL: every proof holds, but this source builds a different program
+exit code 1
+
+# Unpacked again, with the twin's bug planted as README.md says
+
+> tar -xzf signal-1.0.0.tar.gz
+exit code 0
+
+> docker run --rm --network none -v "${PWD}:/project:ro" ghcr.io/rattle-tools/rattle@sha256:63a26ab8cb51849f2247d9e47f4b2af3a6fcb786e558e908f761bcdba9cdddc8 sh /project/verify.sh
+Rattle is checking every proof and building signal. This takes one to three minutes.
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> controller/proofs/Lib.antt:45:84
+   |
+45 |     let value : known.match-phase.value ≡ step known.args.state known.args.input = grind_qf in
+   |                                                                                    ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {in_default : record {is : IsNoneOf (int_sort {𝓁} u32) (cons {𝓁, 0} 0 (cons {𝓁, 0} 1 (empty_list {𝓁, 0} {A = ℕ}))) known.phase_of.result}; choose : record {result : ℕ; ensures : choose-ensures-as-written {𝓁} record {} known.this-call
+        known.stage_of.result known.ticks_of.result known.last_of-last.result known.remember-waiting.result (known.args.input / 32 % 16) result; ran…`
+      `record {not-then-stage-ge5 : record {branch : Either {𝓁, 0, 0} record {if-stage-ge5 : record {is : known.stage_of.result < 5}} (Either {𝓁, 0, 0} record {if-stage-ge5 : record {is : 5 ≤ known.stage_of.result}; if-ticks-ge4 : record {is : known.ticks_of.result < 4}} record {if-stage-ge5 : record {is : 5 ≤ known.stage_of.result}; if-ticks-ge4 : record {is : 4 ≤ known.ticks_of.result};
+        if-…`.
+      By the other facts alone, the goal fails, where it asks for `known.match-phase.value ≡ step known.args.state known.args.input`, at `step known.args.state known.args.input` = `45920`
+      `known.match-phase.value` = `50080`, `known.args.state` = `45600`, `compare (suc known.args.state) 62400` = `lt`, `ltb known.args.state 62400` = `true`, `known.args.state / 160` = `285`, `known.args.state / 160 % 13` = `12`, `compare (known.args.state / 160 % 13) 0` = `gt`, `eqb (ticks_of known.args.state) 0` = `false`, `known.args.state / 2080` = `21`, `compare (known.args.state / 2080 % 3) 0`
+        = `eq`, `eqb (phase_of known.args.state) 0` = `true`, and 614 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt, lt, suc, ◌%◌, ◌/◌, ◌<◌, ◌≤◌; from Rattle.controller.crate.contracts use choose-ensures-as-written; from Rattle.controller.specs use phase_of, ticks_of; from RattleGenerated.Prelude use eqb, false, ltb, true; from RattleLanguage.Syntax use u32; from RattleLanguage.Target use Target; from
+        RattleTyping.Proofs.Citations use Either, cons, empty_list; from RattleTyping.Scalars use IsNoneOf, int_sort)
+
+error: `step` has goals that its tactic doesn't prove
+  --> controller/src/lib.rt:57:1
+   |
+57 | pub fn step(state: u32, input: u32) -> u32
+   | ^
+      this-call : ThisCall
+      args : { state : ℕ; input : ℕ; }
+      ranges : { state : args.state < (2 ^ 32); input : args.input < (2 ^ 32); }
+      is_valid : { result : Bool; ensures : ⟦value : result ≡ specs.valid state⟧ where state = args.state, result = is_valid.result; }
+      if-not-is_valid : { is : is_valid.result ≡ false; }
+      start : { result : ℕ; ensures : ⟦value : result ≡ specs.start; starts_red : specs.StartsRed (specs.history result); no_shortcuts : (inputs : List ℕ) → specs.NoShortcuts (specs.history result inputs); serves_requests : specs.ServesRequests (specs.history result); serves_sirens : specs.ServesSirens (specs.history result)⟧ where result = start.result; range : start.result < (2 ^ 32); }
+      -- no longer known: if-not-is_valid, start
+      if-not-is_valid : { is : is_valid.result ≡ true; }
+      stage_of : { result : ℕ; ensures : ⟦value : result ≡ state / 6240⟧ where state = args.state, result = stage_of.result; range : stage_of.result < (2 ^ 32); }
+      phase_of : { result : ℕ; ensures : ⟦value : result ≡ state / 2080 % 3⟧ where state = args.state, result = phase_of.result; range : phase_of.result < (2 ^ 32); }
+      ticks_of : { result : ℕ; ensures : ⟦value : result ≡ state / 160 % 13⟧ where state = args.state, result = ticks_of.result; range : ticks_of.result < (2 ^ 32); }
+      last_of-last : { result : ℕ; ensures : ⟦value : result ≡ state / 32 % 5⟧ where state = args.state, result = last_of-last.result; range : last_of-last.result < (2 ^ 32); }
+      ranges-asked : { asked : (args.input % 32) < (2 ^ 32); }
+      ranges-sirens : { sirens : ((args.input / 32) % 16) < (2 ^ 32); }
+      remember-waiting : { result : ℕ; ensures : ⟦value : result ≡ specs.remember stage phase waiting asked⟧ where stage = stage_of.result, phase = phase_of.result, waiting = args.state % 32, asked = args.input % 32, result = remember-waiting.result; range : remember-waiting.result < (2 ^ 32); }
+      is_over : { result : Bool; ensures : ⟦value : result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = stage_of.result, phase = phase_of.result, ticks = ticks_of.result, waiting = remember-waiting.result, asked = args.input % 32, sirens = (args.input / 32) % 16, result = is_over.result; }
+      if-not-is_over : { is : is_over.result ≡ false; }
+      if-ticks-lt12 : { is : ticks_of.result < 12; }
+      -- no longer known: if-ticks-lt12
+      if-ticks-lt12 : { value : ℕ; branch :
+      | inl way
+        if-ticks-lt12 : { is : ticks_of.result < 12; }
+        value-is : if-ticks-lt12.value ≡ ticks_of.result + 1
+      | inr way
+        if-ticks-lt12 : { is : 12 ≤ ticks_of.result; }
+        value-is : if-ticks-lt12.value ≡ 12
+      }
+      ranges-if-ticks-lt12 : { value : if-ticks-lt12.value < (2 ^ 32); }
+      pack : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = phase_of.result, ticks = if-ticks-lt12.value, last = last_of-last.result, waiting = remember-waiting.result, result = pack.result; range : pack.result < (2 ^ 32); }
+      -- no longer known: if-not-is_over, if-ticks-lt12, ranges-if-ticks-lt12, pack
+      if-not-is_over : { is : is_over.result ≡ true; }
+      in_0 : { is : phase_of.result ≡ 0; }
+      if-stage-ge5 : { is : 5 ≤ stage_of.result; }
+      if-ticks-ge4 : { is : 4 ≤ ticks_of.result; }
+      if-sirens-ne0 : { is : ¬ ((args.input / 32) % 16 ≡ 0); }
+      first_siren : { result : ℕ; ensures : ⟦value : result ≡ specs.first_siren sirens⟧ where sirens = (args.input / 32) % 16, result = first_siren.result; range : first_siren.result < (2 ^ 32); }
+      -- no longer known: if-stage-ge5, if-ticks-ge4, if-sirens-ne0, first_siren
+      not-then-stage-ge5 : { branch :
+      | inl way
+        if-stage-ge5 : { is : stage_of.result < 5; }
+      | inr (inl way)
+        if-stage-ge5 : { is : 5 ≤ stage_of.result; }
+        if-ticks-ge4 : { is : ticks_of.result < 4; }
+      | inr (inr way)
+        -- as in the way before, through if-stage-ge5
+        if-ticks-ge4 : { is : 4 ≤ ticks_of.result; }
+        if-sirens-ne0 : { is : (args.input / 32) % 16 ≡ 0; }
+      }
+      -- no longer known: in_0, not-then-stage-ge5
+      in_1 : { is : phase_of.result ≡ 1; }
+      -- no longer known: in_1
+      in_default : { is : IsNoneOf (int_sort u32) (0 ∷ (1 ∷ [])) phase_of.result; }
+      -- no longer known: in_default
+      match-phase : { value : ℕ; branch :
+      | inl way
+        in_0 : { is : phase_of.result ≡ 0; }
+        after-if-stage-ge5 : { value : ℕ; branch :
+        | inl way
+          if-stage-ge5 : { is : 5 ≤ stage_of.result; }
+          if-ticks-ge4 : { is : 4 ≤ ticks_of.result; }
+          if-sirens-ne0 : { is : ¬ ((args.input / 32) % 16 ≡ 0); }
+          first_siren : { result : ℕ; ensures : ⟦value : result ≡ specs.first_siren sirens⟧ where sirens = (args.input / 32) % 16, result = first_siren.result; range : first_siren.result < (2 ^ 32); }
+          pack-then-sirens-ne0 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = 5 + first_siren.result, phase = 0, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-then-sirens-ne0.result; range : pack-then-sirens-ne0.result < (2 ^ 32); }
+          value-is : after-if-stage-ge5.value ≡ pack-then-sirens-ne0.result
+        | inr way
+          not-then-stage-ge5 : { branch :
+          | inl way
+            if-stage-ge5 : { is : stage_of.result < 5; }
+          | inr (inl way)
+            if-stage-ge5 : { is : 5 ≤ stage_of.result; }
+            if-ticks-ge4 : { is : ticks_of.result < 4; }
+          | inr (inr way)
+            -- as in the way before, through if-stage-ge5
+            if-ticks-ge4 : { is : 4 ≤ ticks_of.result; }
+            if-sirens-ne0 : { is : (args.input / 32) % 16 ≡ 0; }
+          }
+          pack-else-stage-ge5 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = 1, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-else-stage-ge5.result; range : pack-else-stage-ge5.result < (2 ^ 32); }
+          value-is : after-if-stage-ge5.value ≡ pack-else-stage-ge5.result
+        }
+        ranges-after-if-stage-ge5 : { value : after-if-stage-ge5.value < (2 ^ 32); }
+        value-is : match-phase.value ≡ after-if-stage-ge5.value
+      | inr (inl way)
+        in_1 : { is : phase_of.result ≡ 1; }
+        pack-in_1 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = 2, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-in_1.result; range : pack-in_1.result < (2 ^ 32); }
+        value-is : match-phase.value ≡ pack-in_1.result
+      | inr (inr way)
+        in_default : { is : IsNoneOf (int_sort u32) (0 ∷ (1 ∷ [])) phase_of.result; }
+        choose : { result : ℕ; ensures : ⟦value : result ≡ specs.choose stage ticks last waiting sirens⟧ where stage = stage_of.result, ticks = ticks_of.result, last = last_of-last.result, waiting = remember-waiting.result, sirens = (args.input / 32) % 16, result = choose.result; range : choose.result < (2 ^ 32); }
+        value-is : match-phase.value ≡ choose.result
+      }
+      ranges-match-phase : { value : match-phase.value < (2 ^ 32); }
+    goal returns, line 81 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.controller.crate.needs use step-returns-goal
+      pub step-returns {𝓁} : step-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      step-returns known = grind_qf
+
+found 2 errors
+FAIL: Rattle refused this source
+exit code 1

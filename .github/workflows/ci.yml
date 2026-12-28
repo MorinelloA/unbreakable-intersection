@@ -87,3 +87,6 @@ jobs:
       - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: npm run prove
       - run: npm run try:signal
+      # Packing what's here has to give the published archive, going by its checksum.
+      - run: npm run pack
+      - run: git diff --exit-code release

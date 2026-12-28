@@ -1,0 +1,6 @@
+answers-each-line: yes
+reader-gone: 1
+disk-full: 1
+unreadable: 1
+memory after 1000000 lines: 68 KB
+All 17 files came out as the model says, one with 1000000 lines, in 2.6 s.
