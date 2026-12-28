@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { privateWords, problemsIn } from "../../tools/checks/private-details.mjs";
+import { privateWords, problemsIn, withoutBotLines } from "../../tools/checks/private-details.mjs";
 
 // Put together here, so that this file passes the check it tests.
 const AT = "@";
@@ -39,6 +39,25 @@ describe("a file with something planted in it", () => {
       "names a Linux home folder",
       'says "someone"',
     ]);
+  });
+});
+
+describe("a commit by GitHub's update bot", () => {
+  const BOT = "dependabot[bot]";
+  const SIGNED = `Bump a tool from 1 to 2\n\nSigned-off-by: ${BOT} <support${AT}github.com>`;
+  const MERGED = `${SIGNED}\n${["Co-authored", "by: "].join("-")}${BOT} <1+${BOT}${AT}users.noreply.github.com>`;
+
+  it.each([SIGNED, MERGED])("may carry the lines it signs with: %j", (message) => {
+    expect(problemsIn(message, [])).not.toEqual([]);
+    expect(problemsIn(withoutBotLines(message), [])).toEqual([]);
+  });
+
+  it.each([
+    [`Signed-off-by: Someone <someone${AT}example.com>`, "has an email address"],
+    [`Signed-off-by: ${BOT} <someone${AT}example.com>`, "has an email address"],
+    [CREDIT, "has an added credit line"],
+  ])("may not carry %j too", (line, problem) => {
+    expect(problemsIn(withoutBotLines(`${MERGED}\n${line}`), [])).toEqual([problem]);
   });
 });
 

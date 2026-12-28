@@ -18,6 +18,17 @@ const HOME_FOLDERS = [
   { what: "a Windows drive, as Linux sees it", pattern: /\/[a-z]\/users\//i },
 ];
 
+// The address in them is GitHub's own.
+const BOT_LINES = /^(?:signed-off-by|co-authored-by): dependabot\[bot\] <[^<>\s]*github\.com>$/gim;
+
+/**
+ * A commit message without the lines that GitHub's update bot signs with.
+ * @param {string} message
+ */
+export function withoutBotLines(message) {
+  return message.replaceAll(BOT_LINES, "");
+}
+
 /** @param {string} text */
 function hasEmail(text) {
   return (text.match(/\w@\w[\w.-]*/g) ?? []).some((found) => {
@@ -92,7 +103,9 @@ export function privateProblems(folder) {
     .split("\x1e")
     .map((message) => message.trim())
     .flatMap((message) =>
-      problemsIn(message, words).map((found) => `the commit "${message.split("\n")[0]}" ${found}`),
+      problemsIn(withoutBotLines(message), words).map(
+        (found) => `the commit "${message.split("\n")[0]}" ${found}`,
+      ),
     );
   return { count: files.length, problems: [...inFiles, ...inMessages] };
 }
