@@ -53,3 +53,65 @@ served_gone bits index b i =
   where
     so : (x : Bool) → not x ≡ true → x ≡ false
     so x = grind_qf
+
+-- A request that waits still does after more have come in, and after another was served.
+pub still_waits :
+    (index waiting more : ℕ)
+    → index < 5
+    → waiting < 32
+    → more < 32
+    → has waiting index ≡ true
+    → has (bit_or waiting more) index ≡ true
+still_waits index waiting more i w m waits =
+    let indices = of_all_below 5 (λ i. all_below 32 (λ j. all_below 32 (λ k. stays i j k))) refl index i in
+    let all_waiting = of_all_below 32 (λ j. all_below 32 (λ k. stays index j k)) indices waiting w in
+    so (has waiting index) _ waits (of_all_below 32 (λ k. stays index waiting k) all_waiting more m)
+  where
+    stays : (i j k : ℕ) → Bool
+    stays i j k = not (has j i) || has (bit_or j k) i
+    so : (x y : Bool) → x ≡ true → (not x || y) ≡ true → y ≡ true
+    so x y = grind_qf
+
+pub starts_to_wait :
+    (index waiting more : ℕ)
+    → index < 5
+    → waiting < 32
+    → more < 32
+    → has more index ≡ true
+    → has (bit_or waiting more) index ≡ true
+starts_to_wait index waiting more i w m asks =
+    let indices = of_all_below 5 (λ i. all_below 32 (λ j. all_below 32 (λ k. stays i j k))) refl index i in
+    let all_waiting = of_all_below 32 (λ j. all_below 32 (λ k. stays index j k)) indices waiting w in
+    so (has more index) _ asks (of_all_below 32 (λ k. stays index waiting k) all_waiting more m)
+  where
+    stays : (i j k : ℕ) → Bool
+    stays i j k = not (has k i) || has (bit_or j k) i
+    so : (x y : Bool) → x ≡ true → (not x || y) ≡ true → y ≡ true
+    so x y = grind_qf
+
+pub others_wait :
+    (index other bits : ℕ)
+    → index < 5
+    → other < 10
+    → bits < 32
+    → eqb other index ≡ false
+    → has bits index ≡ true
+    → has (without bits other) index ≡ true
+others_wait index other bits i o b differ waits =
+    let indices = of_all_below 5 (λ i. all_below 10 (λ j. all_below 32 (λ k. stays i j k))) refl index i in
+    let others = of_all_below 10 (λ j. all_below 32 (λ k. stays index j k)) indices other o in
+    so (eqb other index) (has bits index) _ differ waits
+      (of_all_below 32 (λ k. stays index other k) others bits b)
+  where
+    stays : (i j k : ℕ) → Bool
+    stays i j k = eqb j i || (not (has k i) || has (without k j) i)
+    so : (x y z : Bool) → x ≡ false → y ≡ true → (x || (not y || z)) ≡ true → z ≡ true
+    so x y z = grind_qf
+
+-- A request that waits is one of the numbers that aren't 0.
+pub someone_waits : (index bits : ℕ) → has bits index ≡ true → eqb bits 0 ≡ false
+someone_waits index zero waits = absurd (nobody index waits)
+  where
+    nobody : (index : ℕ) → has 0 index ≡ true → ⊥
+    nobody index = grind
+someone_waits index (suc bits) waits = grind_qf

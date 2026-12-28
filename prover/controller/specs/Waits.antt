@@ -1,0 +1,41 @@
+-- At most how many ticks it still takes until a request or a siren is served. `lemmas/Served.antt` proves
+-- that these numbers drop on every tick, which is how nobody is forgotten.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.controller.specs.Signal use
+    all_red_ticks, clearing_ticks, last_of, phase_of, stage_of, ticks_of
+from native.Bool use eqb, leb
+from std.Bool use Bool, cond, false, true
+
+-- Until the next stage goes. One step ends an all red that has lasted long enough, two more steps make up a
+-- new one, and so on back. A car stage's Go can last 12 ticks, Walk's lasts 5 and a siren's 4.
+abbrev pub until_next : (stage phase ticks : ℕ) → ℕ
+until_next stage phase ticks =
+    cond (eqb phase 2) (all_red_ticks stage + 1 - ticks)
+      (cond (eqb phase 1) (clearing_ticks stage + 3 - ticks)
+        (cond (eqb stage 4) (16 - ticks) (cond (leb 5 stage) (cond (leb 4 ticks) 6 (10 - ticks)) (18 - ticks))))
+
+-- From the start of a request's stage to the start of the next stage.
+abbrev pub turn : (request : ℕ) → ℕ
+turn request = cond (eqb request 4) 15 17
+
+-- The turns of the requests that go before this one, from `other` on.
+abbrev pub before : (request other more : ℕ) → ℕ
+before request other more = cond (eqb other request) 0 (turn other + more)
+
+-- All of them, after the last that was served.
+abbrev pub ahead : (last request : ℕ) → ℕ
+ahead last request =
+    before request ((last + 1) % 5)
+      (before request ((last + 2) % 5)
+        (before request ((last + 3) % 5) (before request ((last + 4) % 5) 0)))
+
+abbrev pub request_wait : (state request : ℕ) → ℕ
+request_wait state request =
+    until_next (stage_of state) (phase_of state) (ticks_of state) + ahead (last_of state) request
+
+-- A Go that doesn't help an arm with a siren ends at once.
+abbrev pub siren_wait : (state : ℕ) → ℕ
+siren_wait state =
+    cond (eqb (phase_of state) 0) (cond (eqb (stage_of state) 4) 11 6)
+      (until_next (stage_of state) (phase_of state) (ticks_of state))

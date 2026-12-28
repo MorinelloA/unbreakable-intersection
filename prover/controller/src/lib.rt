@@ -37,12 +37,14 @@ const CROSSWALK: u32 = 16;
 /// Each state is a number below this.
 const STATES: u32 = 62400;
 
-/// The first of the restart's ten ticks. For any inputs that follow, of any number, no light ever takes a
-/// shortcut, and the first ten ticks show only red.
+/// The first of the restart's ten ticks. The rest says what the lights show on any run from here, whatever
+/// comes in and however long it goes on.
 pub fn start() -> u32
     ensures value { result ≡ specs.start }
+    ensures starts_red { specs.StartsRed (specs.history result) }
     ensures no_shortcuts { (inputs : List ℕ) → specs.NoShortcuts (specs.history result inputs) }
-    ensures restart { (inputs : List ℕ) → length inputs < 10 → specs.lamps (specs.after result inputs) ≡ 0 }
+    ensures serves_requests { specs.ServesRequests (specs.history result) }
+    ensures serves_sirens { specs.ServesSirens (specs.history result) }
 {
     pack(RESTART, ALL_RED, 1, WALK, 0)
 }

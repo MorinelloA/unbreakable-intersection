@@ -1,0 +1,686 @@
+-- D. A request that waits comes closer on every tick with no siren, until it's served. So does a siren that
+-- stays on alone.
+
+from Prim.Native.Nat use bit_or, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Lemmas.Bits use
+    others_wait, remember_small, someone_waits, starts_to_wait, still_waits, without_small
+from Rattle.controller.specs.Lemmas.Moves use
+    Fits, Has, first_siren_small, fits, next_request_small, reached, unpacked
+from Rattle.controller.specs.Lemmas.Turns use
+    ahead_bound, closer, lone_siren, served_by, siren_goes, siren_served, some_siren
+from Rattle.controller.specs.Lemmas.Shortcuts use stays_valid, step_valid
+from Rattle.controller.specs.Rules use
+    ServesRequests, ServesSirens, always, asks, is_green, is_served, one_of, sirens, waits
+from Rattle.controller.specs.Signal use
+    after, all_red_ticks, clearing_ticks, first_siren, has, has_straight_green, history, is_over,
+    is_reached, lamps, last_of, longest, next, next_request, pack, phase_of, remember, shown, stage_of, start, step, ticks_of,
+    valid, waiting_of, without
+from Rattle.controller.specs.Waits use ahead, request_wait, siren_wait, turn, until_next
+from native.Bool use eqb, leb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- What one quiet step does for a request that waits: it's served, or it still waits and is closer.
+abbrev Closer : (stage phase ticks last request next : ℕ) → Type 0
+Closer stage phase ticks last request next =
+    ((stage_of next ≡ request) × (phase_of next ≡ 0))
+    ⊎ ((has (waiting_of next) request ≡ true)
+      × (request_wait next request < until_next stage phase ticks + ahead last request))
+
+-- When the last served stays the same, only the time until the next stage matters.
+stays_ahead :
+    (stage phase ticks last request waiting new_phase new_ticks : ℕ)
+    → Fits stage new_phase new_ticks last waiting
+    → has waiting request ≡ true
+    → until_next stage new_phase new_ticks < until_next stage phase ticks
+    → Closer stage phase ticks last request (pack stage new_phase new_ticks last waiting)
+stays_ahead stage phase ticks last request waiting new_phase new_ticks f waits drops =
+    let h = unpacked _ _ _ _ _ f in
+    inr
+      ( rw h.waiting_is waits,
+        rw (h.stage_is, h.phase_is, h.ticks_is, h.last_is) omega )
+
+closer_go :
+    (stage ticks last waiting asked request : ℕ)
+    → Fits stage 0 ticks last waiting
+    → asked < 32
+    → is_reached stage 0 ticks last waiting ≡ true
+    → request < 5
+    → has waiting request ≡ true
+    → Closer stage 0 ticks last request (next stage 0 ticks last (remember stage 0 waiting asked) asked 0)
+closer_go stage ticks last waiting asked request f a r q waits =
+    so (is_over stage 0 ticks (remember stage 0 waiting asked) asked 0) refl
+  where
+    kept : remember stage 0 waiting asked < 32
+    kept = remember_small stage 0 waiting asked f.waiting_fits a
+    still : has (remember stage 0 waiting asked) request ≡ true
+    still = still_waits request waiting (without asked stage) q f.waiting_fits (without_small asked stage a) waits
+    someone : eqb (remember stage 0 waiting asked) 0 ≡ false
+    someone = someone_waits request (remember stage 0 waiting asked) still
+    so :
+        (over : Bool)
+        → is_over stage 0 ticks (remember stage 0 waiting asked) asked 0 ≡ over
+        → Closer stage 0 ticks last request
+          (cond over (pack stage 1 1 last (remember stage 0 waiting asked))
+            (pack stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)))
+    so true e =
+        stays_ahead stage 0 ticks last request (remember stage 0 waiting asked) 1 1
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          still (grind_qf only r)
+    so false e =
+        stays_ahead stage 0 ticks last request (remember stage 0 waiting asked) 0
+          (cond (ltb ticks 12) (ticks + 1) 12)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          still (grind_qf only (r, e, someone))
+
+closer_clearing :
+    (stage ticks last waiting asked request : ℕ)
+    → Fits stage 1 ticks last waiting
+    → asked < 32
+    → is_reached stage 1 ticks last waiting ≡ true
+    → request < 5
+    → has waiting request ≡ true
+    → Closer stage 1 ticks last request (next stage 1 ticks last (remember stage 1 waiting asked) asked 0)
+closer_clearing stage ticks last waiting asked request f a r q waits =
+    so (leb (clearing_ticks stage) ticks) refl
+  where
+    kept : remember stage 1 waiting asked < 32
+    kept = remember_small stage 1 waiting asked f.waiting_fits a
+    still : has (remember stage 1 waiting asked) request ≡ true
+    still = still_waits request waiting asked q f.waiting_fits a waits
+    so :
+        (over : Bool)
+        → leb (clearing_ticks stage) ticks ≡ over
+        → Closer stage 1 ticks last request
+          (cond over (pack stage 2 1 last (remember stage 1 waiting asked))
+            (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))
+    so true e =
+        stays_ahead stage 1 ticks last request (remember stage 1 waiting asked) 2 1
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          still (grind_qf only (r, e))
+    so false e =
+        stays_ahead stage 1 ticks last request (remember stage 1 waiting asked) 1
+          (cond (ltb ticks 12) (ticks + 1) 12)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          still (grind_qf only (r, e))
+
+closer_all_red :
+    (stage ticks last waiting asked request : ℕ)
+    → Fits stage 2 ticks last waiting
+    → asked < 32
+    → is_reached stage 2 ticks last waiting ≡ true
+    → request < 5
+    → has waiting request ≡ true
+    → Closer stage 2 ticks last request (next stage 2 ticks last (remember stage 2 waiting asked) asked 0)
+closer_all_red stage ticks last waiting asked request f a r q waits =
+    so (leb (all_red_ticks stage) ticks) (eqb (remember stage 2 waiting asked) 0) refl refl
+  where
+    kept : remember stage 2 waiting asked < 32
+    kept = remember_small stage 2 waiting asked f.waiting_fits a
+    still : has (remember stage 2 waiting asked) request ≡ true
+    still = still_waits request waiting asked q f.waiting_fits a waits
+    chosen : ℕ
+    chosen = next_request last (remember stage 2 waiting asked)
+    so :
+        (over nobody : Bool)
+        → leb (all_red_ticks stage) ticks ≡ over
+        → eqb (remember stage 2 waiting asked) 0 ≡ nobody
+        → Closer stage 2 ticks last request
+          (cond over
+            (cond nobody (pack stage 2 ticks last (remember stage 2 waiting asked))
+              (pack (next_request last (remember stage 2 waiting asked)) 0 1
+                (next_request last (remember stage 2 waiting asked))
+                (without (remember stage 2 waiting asked)
+                  (next_request last (remember stage 2 waiting asked)))))
+            (pack stage 2 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 2 waiting asked)))
+    so false _ e _ =
+        stays_ahead stage 2 ticks last request (remember stage 2 waiting asked) 2
+          (cond (ltb ticks 12) (ticks + 1) 12)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          still (grind_qf only (r, e))
+    so true true _ n = absurd (grind_qf only (n, someone_waits request (remember stage 2 waiting asked) still))
+    so true false e _ =
+        goes (next_request last (remember stage 2 waiting asked))
+          (eqb (next_request last (remember stage 2 waiting asked)) request) refl
+          (next_request_small last (remember stage 2 waiting asked) f.last_fits)
+          (closer last request (remember stage 2 waiting asked) f.last_fits q kept still) e
+      where
+        goes :
+            (new : ℕ) (mine : Bool)
+            → eqb new request ≡ mine
+            → new < 5
+            → (eqb new request ≡ false → turn new + ahead new request ≤ ahead last request)
+            → leb (all_red_ticks stage) ticks ≡ true
+            → Closer stage 2 ticks last request
+              (pack new 0 1 new (without (remember stage 2 waiting asked) new))
+        goes new mine m n nearer e =
+            let g : Fits new 0 1 new (without (remember stage 2 waiting asked) new) = record {
+              stage_fits = omega;
+              phase_fits = omega;
+              ticks_fit = omega;
+              last_fits = n;
+              waiting_fits = without_small (remember stage 2 waiting asked) new kept;
+            } in
+            let h = unpacked _ _ _ _ _ g in
+            let left : (mine ≡ true) ⊎ (mine ≡ false) = grind_qf in
+            elim left
+              [ inl yes_mine ↦ inl (h.stage_is ∙ grind_qf only (m, yes_mine), h.phase_is)
+              | inr not_mine ↦
+                inr
+                  ( rw h.waiting_is
+                      (others_wait request new (remember stage 2 waiting asked) q omega kept (m ∙ not_mine) still),
+                    rw (h.stage_is, h.phase_is, h.ticks_is, h.last_is)
+                      (grind_qf only (n, nearer (m ∙ not_mine), r)) )
+              ]
+
+pub closer_step :
+    (state input request : ℕ)
+    → valid state ≡ true
+    → sirens input ≡ 0
+    → request < 5
+    → has (waiting_of state) request ≡ true
+    → ((stage_of (step state input) ≡ request) × (phase_of (step state input) ≡ 0))
+      ⊎ ((has (waiting_of (step state input)) request ≡ true)
+        × (request_wait (step state input) request < request_wait state request))
+closer_step state input request v quiet q waits =
+    rw (v, quiet)
+      (by_phase (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+        (input % 32) (fits state v) omega (reached state v) waits)
+  where
+    by_phase :
+        (stage phase ticks last waiting asked : ℕ)
+        → Fits stage phase ticks last waiting
+        → asked < 32
+        → is_reached stage phase ticks last waiting ≡ true
+        → has waiting request ≡ true
+        → Closer stage phase ticks last request
+          (next stage phase ticks last (remember stage phase waiting asked) asked 0)
+    by_phase stage zero ticks last waiting asked f a r waits =
+        closer_go stage ticks last waiting asked request f a r q waits
+    by_phase stage (suc zero) ticks last waiting asked f a r waits =
+        closer_clearing stage ticks last waiting asked request f a r q waits
+    by_phase stage (suc (suc zero)) ticks last waiting asked f a r waits =
+        closer_all_red stage ticks last waiting asked request f a r q waits
+    by_phase stage (suc (suc (suc phase))) ticks last waiting asked f a r waits = absurd (omega f.phase_fits)
+
+-- A request that waits never has more than this ahead, and always at least one tick.
+pub wait_bound :
+    (state request : ℕ)
+    → valid state ≡ true
+    → request < 5
+    → has (waiting_of state) request ≡ true
+    → (0 < request_wait state request) × (request_wait state request ≤ cond (eqb request 4) 77 75)
+wait_bound state request v q waits =
+    by_parts (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+      (fits state v) (reached state v) waits
+  where
+    by_parts :
+        (stage phase ticks last waiting : ℕ)
+        → Fits stage phase ticks last waiting
+        → is_reached stage phase ticks last waiting ≡ true
+        → has waiting request ≡ true
+        → (0 < until_next stage phase ticks + ahead last request)
+          × (until_next stage phase ticks + ahead last request ≤ cond (eqb request 4) 77 75)
+    by_parts stage phase ticks last waiting f r waits =
+        let someone = someone_waits request waiting waits in
+        let bound = ahead_bound last request f.last_fits q in
+        by_phase phase f.phase_fits r waits someone bound
+      where
+        by_phase :
+            (phase : ℕ)
+            → phase < 3
+            → is_reached stage phase ticks last waiting ≡ true
+            → has waiting request ≡ true
+            → eqb waiting 0 ≡ false
+            → (ahead last request ≤ cond (eqb request 4) 68 66)
+              × (eqb last request ≡ false → ahead last request ≤ 51)
+            → (0 < until_next stage phase ticks + ahead last request)
+              × (until_next stage phase ticks + ahead last request ≤ cond (eqb request 4) 77 75)
+        by_phase zero p r waits someone bound = (grind_qf only r, grind_qf only (r, waits, bound, q))
+        by_phase (suc zero) p r waits someone bound = (grind_qf only r, grind_qf only (r, waits, bound, q))
+        by_phase (suc (suc zero)) p r waits someone bound =
+            (grind_qf only r, grind_qf only (r, waits, someone, bound, q))
+        by_phase (suc (suc (suc phase))) p r waits someone bound = absurd (omega p)
+
+-- What one step does for the only siren that is on: its arm has a green, or it's closer to one.
+abbrev Nearer : (arm stage phase ticks next : ℕ) → Type 0
+Nearer arm stage phase ticks next =
+    (is_green (shown (stage_of next) (phase_of next)) (3 * arm) ≡ true)
+    ⊎ (siren_wait next
+      < cond (eqb phase 0) (cond (eqb stage 4) 11 6) (until_next stage phase ticks))
+
+stays_near :
+    (arm stage phase ticks last waiting new_phase new_ticks : ℕ)
+    → Fits stage new_phase new_ticks last waiting
+    → eqb new_phase 0 ≡ false
+    → until_next stage new_phase new_ticks
+      < cond (eqb phase 0) (cond (eqb stage 4) 11 6) (until_next stage phase ticks)
+    → Nearer arm stage phase ticks (pack stage new_phase new_ticks last waiting)
+stays_near arm stage phase ticks last waiting new_phase new_ticks f stopped drops =
+    let h = unpacked _ _ _ _ _ f in
+    inr (rw (h.stage_is, h.phase_is, h.ticks_is, stopped) drops)
+
+nearer_go :
+    (arm stage ticks last waiting asked : ℕ)
+    → arm < 4
+    → Fits stage 0 ticks last waiting
+    → asked < 32
+    → Nearer arm stage 0 ticks (next stage 0 ticks last (remember stage 0 waiting asked) asked (2 ^ arm))
+nearer_go arm stage ticks last waiting asked m f a =
+    rw (some_siren arm m) (so (has_straight_green stage (2 ^ arm)) refl)
+  where
+    kept : remember stage 0 waiting asked < 32
+    kept = remember_small stage 0 waiting asked f.waiting_fits a
+    so :
+        (holds : Bool)
+        → has_straight_green stage (2 ^ arm) ≡ holds
+        → Nearer arm stage 0 ticks
+          (cond (not holds) (pack stage 1 1 last (remember stage 0 waiting asked))
+            (pack stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)))
+    so true e =
+        let h = unpacked stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          } in
+        inl (rw (h.stage_is, h.phase_is) (siren_served arm stage m f.stage_fits e))
+    so false e =
+        stays_near arm stage 0 ticks last (remember stage 0 waiting asked) 1 1
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          refl grind_qf
+
+nearer_clearing :
+    (arm stage ticks last waiting asked sirens : ℕ)
+    → Fits stage 1 ticks last waiting
+    → asked < 32
+    → is_reached stage 1 ticks last waiting ≡ true
+    → Nearer arm stage 1 ticks (next stage 1 ticks last (remember stage 1 waiting asked) asked sirens)
+nearer_clearing arm stage ticks last waiting asked sirens f a r =
+    so (leb (clearing_ticks stage) ticks) refl
+  where
+    kept : remember stage 1 waiting asked < 32
+    kept = remember_small stage 1 waiting asked f.waiting_fits a
+    so :
+        (over : Bool)
+        → leb (clearing_ticks stage) ticks ≡ over
+        → Nearer arm stage 1 ticks
+          (cond over (pack stage 2 1 last (remember stage 1 waiting asked))
+            (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))
+    so true e =
+        stays_near arm stage 1 ticks last (remember stage 1 waiting asked) 2 1
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          refl (grind_qf only (r, e))
+    so false e =
+        stays_near arm stage 1 ticks last (remember stage 1 waiting asked) 1
+          (cond (ltb ticks 12) (ticks + 1) 12)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          refl (grind_qf only (r, e))
+
+nearer_all_red :
+    (arm stage ticks last waiting asked : ℕ)
+    → arm < 4
+    → Fits stage 2 ticks last waiting
+    → asked < 32
+    → is_reached stage 2 ticks last waiting ≡ true
+    → Nearer arm stage 2 ticks (next stage 2 ticks last (remember stage 2 waiting asked) asked (2 ^ arm))
+nearer_all_red arm stage ticks last waiting asked m f a r =
+    rw (some_siren arm m, lone_siren arm m) (so (leb (all_red_ticks stage) ticks) refl)
+  where
+    kept : remember stage 2 waiting asked < 32
+    kept = remember_small stage 2 waiting asked f.waiting_fits a
+    so :
+        (over : Bool)
+        → leb (all_red_ticks stage) ticks ≡ over
+        → Nearer arm stage 2 ticks
+          (cond over (pack (5 + arm) 0 1 last (remember stage 2 waiting asked))
+            (pack stage 2 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 2 waiting asked)))
+    so true e =
+        let h = unpacked (5 + arm) 0 1 last (remember stage 2 waiting asked)
+          record {
+            stage_fits = omega;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          } in
+        inl (rw (h.stage_is, h.phase_is) (siren_goes arm m))
+    so false e =
+        stays_near arm stage 2 ticks last (remember stage 2 waiting asked) 2
+          (cond (ltb ticks 12) (ticks + 1) 12)
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          }
+          refl (grind_qf only (r, e))
+
+pub nearer_step :
+    (state input arm : ℕ)
+    → valid state ≡ true
+    → sirens input ≡ 2 ^ arm
+    → arm < 4
+    → (is_green (lamps (step state input)) (3 * arm) ≡ true)
+      ⊎ (siren_wait (step state input) < siren_wait state)
+nearer_step state input arm v alone m =
+    rw (step_valid state input)
+      (rw (v, alone)
+        (by_phase (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+          (input % 32) (fits state v) omega (reached state v)))
+  where
+    by_phase :
+        (stage phase ticks last waiting asked : ℕ)
+        → Fits stage phase ticks last waiting
+        → asked < 32
+        → is_reached stage phase ticks last waiting ≡ true
+        → Nearer arm stage phase ticks
+          (next stage phase ticks last (remember stage phase waiting asked) asked (2 ^ arm))
+    by_phase stage zero ticks last waiting asked f a r = nearer_go arm stage ticks last waiting asked m f a
+    by_phase stage (suc zero) ticks last waiting asked f a r =
+        nearer_clearing arm stage ticks last waiting asked (2 ^ arm) f a r
+    by_phase stage (suc (suc zero)) ticks last waiting asked f a r =
+        nearer_all_red arm stage ticks last waiting asked m f a r
+    by_phase stage (suc (suc (suc phase))) ticks last waiting asked f a r = absurd (omega f.phase_fits)
+
+pub siren_bound : (state : ℕ) → valid state ≡ true → (0 < siren_wait state) × (siren_wait state ≤ 11)
+siren_bound state v =
+    let r = reached state v in
+    let p = (fits state v).phase_fits in
+    (grind_qf only (r, p), grind_qf only (r, p))
+
+pub lamps_served :
+    (state request : ℕ)
+    → valid state ≡ true
+    → request < 5
+    → is_served request (lamps state) ≡ (eqb (stage_of state) request && eqb (phase_of state) 0)
+lamps_served state request v q =
+    let f = fits state v in
+    rw v (served_by request (stage_of state) (phase_of state) q f.stage_fits f.phase_fits)
+
+-- On a run that goes on with no siren, a request that waits is served in time, or it's still waiting and
+-- each tick has brought it closer.
+request_run :
+    (request : ℕ) (inputs later : List ℕ)
+    → request < 5
+    → has (waiting_of (after start inputs)) request ≡ true
+    → always (λ input. eqb (sirens input) 0) later ≡ true
+    → (one_of (length later) (is_served request) (history start (later ++ inputs)) ≡ true)
+      ⊎ ((has (waiting_of (after start (later ++ inputs))) request ≡ true)
+        × (request_wait (after start (later ++ inputs)) request + length later
+          ≤ request_wait (after start inputs) request))
+request_run request inputs [] q waits quiet = inr (waits, omega)
+request_run request inputs (input ∷ later) q waits quiet =
+    let now : sirens input ≡ 0 = grind_qf only quiet in
+    let before : always (λ input. eqb (sirens input) 0) later ≡ true = both _ _ quiet in
+    let state = after start (later ++ inputs) in
+    let v = stays_valid (later ++ inputs) in
+    elim (request_run request inputs later q waits before)
+      [ inl done ↦ inl (either _ _ (inr done))
+      | inr (still, left) ↦
+        elim (closer_step state input request v now q still)
+          [ inl here ↦
+            inl
+              (either _ _
+                (inl (lamps_served (step state input) request (step_valid state input) q ∙ grind_qf only here)))
+          | inr (next, drops) ↦ inr (next, omega (left, drops))
+          ]
+      ]
+  where
+    both : (x y : Bool) → (x && y) ≡ true → y ≡ true
+    both x y = grind_qf
+    either : (x y : Bool) → (x ≡ true) ⊎ (y ≡ true) → (x || y) ≡ true
+    either x y = grind_qf
+
+siren_run :
+    (arm : ℕ) (inputs later : List ℕ)
+    → arm < 4
+    → always (λ input. eqb (sirens input) (2 ^ arm)) later ≡ true
+    → (one_of (length later) (λ lamps. is_green lamps (3 * arm)) (history start (later ++ inputs)) ≡ true)
+      ⊎ (siren_wait (after start (later ++ inputs)) + length later ≤ siren_wait (after start inputs))
+siren_run arm inputs [] m alone = inr omega
+siren_run arm inputs (input ∷ later) m alone =
+    let now : sirens input ≡ 2 ^ arm = grind_qf only alone in
+    let before : always (λ input. eqb (sirens input) (2 ^ arm)) later ≡ true = both _ _ alone in
+    let state = after start (later ++ inputs) in
+    let v = stays_valid (later ++ inputs) in
+    elim (siren_run arm inputs later m before)
+      [ inl done ↦ inl (either _ _ (inr done))
+      | inr left ↦
+        elim (nearer_step state input arm v now m)
+          [ inl here ↦ inl (either _ _ (inl here))
+          | inr drops ↦ inr (omega (left, drops))
+          ]
+      ]
+  where
+    both : (x y : Bool) → (x && y) ≡ true → y ≡ true
+    both x y = grind_qf
+    either : (x y : Bool) → (x ≡ true) ⊎ (y ≡ true) → (x || y) ≡ true
+    either x y = grind_qf
+
+pub serves_sirens : ServesSirens (history start)
+serves_sirens arm inputs later m alone long =
+    let bound = siren_bound (after start inputs) (stays_valid inputs) in
+    let more = siren_bound (after start (later ++ inputs)) (stays_valid (later ++ inputs)) in
+    elim (siren_run arm inputs later m alone) [ inl done ↦ done | inr left ↦ absurd (omega (bound, more, left, long)) ]
+
+-- An input's request is the same bit when only the lowest five are kept.
+asks_is : (request input : ℕ) → request < 5 → asks request input ≡ has (input % 32) request
+asks_is zero input q = ap (λ n. eqb n 1) omega
+asks_is (suc zero) input q = ap (λ n. eqb n 1) omega
+asks_is (suc (suc zero)) input q = ap (λ n. eqb n 1) omega
+asks_is (suc (suc (suc zero))) input q = ap (λ n. eqb n 1) omega
+asks_is (suc (suc (suc (suc zero)))) input q = ap (λ n. eqb n 1) omega
+asks_is (suc (suc (suc (suc (suc request))))) input q = absurd (omega q)
+
+-- A request that waited is remembered, and so is one that comes in while its own stage isn't in Go.
+remembered :
+    (stage phase waiting asked request : ℕ)
+    → stage < 10
+    → waiting < 32
+    → asked < 32
+    → request < 5
+    → (has waiting request ≡ true)
+      ⊎ ((has asked request ≡ true) × ((eqb stage request && eqb phase 0) ≡ false))
+    → has (remember stage phase waiting asked) request ≡ true
+remembered stage phase waiting asked request s w a q why = so (eqb phase 0) refl why
+  where
+    so :
+        (go : Bool)
+        → eqb phase 0 ≡ go
+        → (has waiting request ≡ true)
+          ⊎ ((has asked request ≡ true) × ((eqb stage request && eqb phase 0) ≡ false))
+        → has (cond go (bit_or waiting (without asked stage)) (bit_or waiting asked)) request ≡ true
+    so true e (inl waited) = still_waits request waiting (without asked stage) q w (without_small asked stage a) waited
+    so true e (inr (asked_now, elsewhere)) =
+        starts_to_wait request waiting (without asked stage) q w (without_small asked stage a)
+          (others_wait request stage asked q s a (grind_qf only (e, elsewhere)) asked_now)
+    so false e (inl waited) = still_waits request waiting asked q w a waited
+    so false e (inr (asked_now, _)) = starts_to_wait request waiting asked q w a asked_now
+
+abbrev ServedOrWaits : (request state : ℕ) → Type 0
+ServedOrWaits request state =
+    ((stage_of state ≡ request) × (phase_of state ≡ 0)) ⊎ (has (waiting_of state) request ≡ true)
+
+still_there :
+    (request stage phase ticks last waiting : ℕ)
+    → waiting < 32
+    → has waiting request ≡ true
+    → ServedOrWaits request (pack stage phase ticks last waiting)
+still_there request stage phase ticks last waiting w waits =
+    let same : waiting_of (pack stage phase ticks last waiting) ≡ waiting = omega in
+    inr (rw same waits)
+
+-- What a step remembers is served, or it still waits. `waiting` already has this tick's requests.
+served_or_waits :
+    (stage phase ticks last waiting asked sirens request : ℕ)
+    → last < 5
+    → waiting < 32
+    → request < 5
+    → has waiting request ≡ true
+    → ServedOrWaits request (next stage phase ticks last waiting asked sirens)
+served_or_waits stage phase ticks last waiting asked sirens request l w q waits =
+    so (is_over stage phase ticks waiting asked sirens) (eqb phase 0) (eqb phase 1) (eqb sirens 0)
+      (eqb waiting 0) (eqb (next_request last waiting) request) refl
+  where
+    so :
+        (over go clears quiet nobody mine : Bool)
+        → eqb (next_request last waiting) request ≡ mine
+        → ServedOrWaits request
+          (cond over
+            (cond go (pack stage 1 1 last waiting)
+              (cond clears (pack stage 2 1 last waiting)
+                (cond quiet
+                  (cond nobody (pack stage 2 ticks last waiting)
+                    (pack (next_request last waiting) 0 1 (next_request last waiting)
+                      (without waiting (next_request last waiting))))
+                  (pack (5 + first_siren sirens) 0 1 last waiting))))
+            (pack stage phase (cond (ltb ticks 12) (ticks + 1) 12) last waiting))
+    so false go clears quiet nobody mine e = still_there request _ _ _ _ _ w waits
+    so true true clears quiet nobody mine e = still_there request _ _ _ _ _ w waits
+    so true false true quiet nobody mine e = still_there request _ _ _ _ _ w waits
+    so true false false false nobody mine e = still_there request _ _ _ _ _ w waits
+    so true false false true true mine e = still_there request _ _ _ _ _ w waits
+    so true false false true false true e =
+        let n = next_request_small last waiting l in
+        let h = unpacked (next_request last waiting) 0 1 (next_request last waiting)
+          (without waiting (next_request last waiting))
+          record {
+            stage_fits = omega;
+            phase_fits = omega;
+            ticks_fit = omega;
+            last_fits = n;
+            waiting_fits = without_small waiting (next_request last waiting) w;
+          } in
+        inl (h.stage_is ∙ grind_qf only e, h.phase_is)
+    so true false false true false false e =
+        let n = next_request_small last waiting l in
+        still_there request _ _ _ _ _ (without_small waiting (next_request last waiting) w)
+          (others_wait request (next_request last waiting) waiting q omega w e waits)
+
+-- A request that waits by what came in and what the lights showed is one that the state remembers.
+registers :
+    (state input request : ℕ)
+    → valid state ≡ true
+    → request < 5
+    → is_served request (lamps (step state input)) ≡ false
+    → (has (waiting_of state) request ≡ true)
+      ⊎ ((asks request input ≡ true) × (is_served request (lamps state) ≡ false))
+    → has (waiting_of (step state input)) request ≡ true
+registers state input request v q unserved why =
+    let f = fits state v in
+    let small = remember_small (stage_of state) (phase_of state) (waiting_of state) (input % 32) f.waiting_fits omega in
+    let kept = remembered (stage_of state) (phase_of state) (waiting_of state) (input % 32) request f.stage_fits
+      f.waiting_fits omega q (as_bits why) in
+    let new : ServedOrWaits request (step state input) =
+      rw v
+        (served_or_waits (stage_of state) (phase_of state) (ticks_of state) (last_of state)
+          (remember (stage_of state) (phase_of state) (waiting_of state) (input % 32)) (input % 32)
+          (input / 32 % 16) request f.last_fits small q kept) in
+    elim new
+      [ inl served ↦
+        absurd
+          (grind_qf only
+            (served, unserved, lamps_served (step state input) request (step_valid state input) q))
+      | inr waits ↦ waits
+      ]
+  where
+    as_bits :
+        (has (waiting_of state) request ≡ true)
+          ⊎ ((asks request input ≡ true) × (is_served request (lamps state) ≡ false))
+        → (has (waiting_of state) request ≡ true)
+          ⊎ ((has (input % 32) request ≡ true)
+            × ((eqb (stage_of state) request && eqb (phase_of state) 0) ≡ false))
+    as_bits (inl waited) = inl waited
+    as_bits (inr (asked, elsewhere)) =
+        inr (sym (asks_is request input q) ∙ asked, sym (lamps_served state request v q) ∙ elsewhere)
+
+split :
+    (now before asked shown : Bool)
+    → (not now && (before || (asked && not shown))) ≡ true
+    → (now ≡ false) × ((before ≡ true) ⊎ ((asked ≡ true) × (shown ≡ false)))
+split now before asked shown = grind_qf
+
+waits_is :
+    (request : ℕ) (inputs : List ℕ)
+    → request < 5
+    → waits request inputs (history start inputs) ≡ true
+    → has (waiting_of (after start inputs)) request ≡ true
+waits_is request [] q w = absurd (grind_qf only w)
+waits_is request (input ∷ []) q w =
+    let why = split (is_served request (lamps (step start input))) false (asks request input)
+      (is_served request (lamps start)) w in
+    registers start input request refl q why.0
+      (elim why.1 [ inl never ↦ absurd (grind_qf only never) | inr new ↦ inr new ])
+waits_is request (input ∷ earlier ∷ others) q w =
+    let state = after start (earlier ∷ others) in
+    let why = split (is_served request (lamps (step state input)))
+      (waits request (earlier ∷ others) (history start (earlier ∷ others))) (asks request input)
+      (is_served request (lamps state)) w in
+    registers state input request (stays_valid (earlier ∷ others)) q why.0
+      (elim why.1 [ inl waited ↦ inl (waits_is request (earlier ∷ others) q waited) | inr new ↦ inr new ])
+
+pub serves_requests : ServesRequests (history start)
+serves_requests request inputs later q w quiet long =
+    let waits = waits_is request inputs q w in
+    let bound = wait_bound (after start inputs) request (stays_valid inputs) q waits in
+    elim (request_run request inputs later q waits quiet)
+      [ inl done ↦ done
+      | inr (still, left) ↦
+        let more = wait_bound (after start (later ++ inputs)) request (stays_valid (later ++ inputs)) q still in
+        absurd (omega (bound, more, left, long))
+      ]

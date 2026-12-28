@@ -3,7 +3,8 @@
 from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
 from Rattle.controller.specs.Lemmas.Lights use color_shown, is_lit, lit_clearing, shade
 from Rattle.controller.specs.Lemmas.Moves use Fits, Move, fits, move
-from Rattle.controller.specs.Rules use Follows, NoShortcuts, clearing, color, conflict, run
+from Rattle.controller.specs.Rules use
+    Follows, NoShortcuts, StartsRed, always, clearing, color, conflict, run
 from Rattle.controller.specs.Signal use
     after, all_red_ticks, clearing_ticks, history, lamps, phase_of, shown, stage_of, start, step, ticks_of, valid
 from native.Bool use eqb, leb, ltb
@@ -165,10 +166,15 @@ restarting (input ∷ earlier) few =
     let now = m.from_early_red before.1 early in
     (now.0 ∙ before.0, now.1, now.2 ∙ grind_qf only before.2)
 
-pub restart_is_red : (inputs : List ℕ) → length inputs < 10 → lamps (after start inputs) ≡ 0
+restart_is_red : (inputs : List ℕ) → length inputs < 10 → lamps (after start inputs) ≡ 0
 restart_is_red inputs few =
     let now = restarting inputs few in
     rw (stays_valid inputs, now.0, now.1) refl
+
+pub starts_red : StartsRed (history start)
+starts_red [] few = refl
+starts_red (input ∷ earlier) few =
+    rw (restart_is_red (input ∷ earlier) few) (starts_red earlier omega)
 
 -- C. Any two numbers lead to a state that a run can reach.
 pub step_valid : (state input : ℕ) → valid (step state input) ≡ true

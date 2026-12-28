@@ -1,0 +1,110 @@
+-- How the requests take turns, and which lights serve them. These facts are computed too.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Rules use is_green, is_served
+from Rattle.controller.specs.Signal use
+    first_siren, has, has_straight_green, next_request, shown, without
+from Rattle.controller.specs.Waits use ahead, turn
+from native.Bool use all_below, eqb, eqb-eq-true_iff, leb, ltb, of_all_below
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Path use refl, ◌≡◌
+
+abbrev same : (x y : Bool) → Bool
+same x y = cond x y (not y)
+
+same_so : (x y : Bool) → same x y ≡ true → x ≡ y
+same_so x y = grind_qf
+
+if_so : (x y : Bool) → x ≡ true → (not x || y) ≡ true → y ≡ true
+if_so x y = grind_qf
+
+-- A request is served in its own stage's Go, and in no other.
+pub served_by :
+    (request stage phase : ℕ)
+    → request < 5
+    → stage < 10
+    → phase < 3
+    → is_served request (shown stage phase) ≡ (eqb stage request && eqb phase 0)
+served_by request stage phase r s p =
+    let requests = of_all_below 5 (λ i. all_below 10 (λ j. all_below 3 (λ k. fits i j k))) refl request r in
+    let stages = of_all_below 10 (λ j. all_below 3 (λ k. fits request j k)) requests stage s in
+    same_so _ _ (of_all_below 3 (λ k. fits request stage k) stages phase p)
+  where
+    fits : (i j k : ℕ) → Bool
+    fits i j k = same (is_served i (shown j k)) (eqb j i && eqb k 0)
+
+-- A Go that a siren holds shows its arm a green for straight.
+pub siren_served :
+    (arm stage : ℕ)
+    → arm < 4
+    → stage < 10
+    → has_straight_green stage (2 ^ arm) ≡ true
+    → is_green (shown stage 0) (3 * arm) ≡ true
+siren_served arm stage a s holds =
+    let arms = of_all_below 4 (λ i. all_below 10 (λ j. fits i j)) refl arm a in
+    if_so _ _ holds (of_all_below 10 (λ j. fits arm j) arms stage s)
+  where
+    fits : (i j : ℕ) → Bool
+    fits i j = not (has_straight_green j (2 ^ i)) || is_green (shown j 0) (3 * i)
+
+-- So does the stage of its own.
+pub siren_goes : (arm : ℕ) → arm < 4 → is_green (shown (5 + arm) 0) (3 * arm) ≡ true
+siren_goes arm a = of_all_below 4 (λ i. is_green (shown (5 + i) 0) (3 * i)) refl arm a
+
+-- When only one siren is on, it's the first.
+pub lone_siren : (arm : ℕ) → arm < 4 → first_siren (2 ^ arm) ≡ arm
+lone_siren arm a =
+    (eqb-eq-true_iff _ _).0 (of_all_below 4 (λ i. eqb (first_siren (2 ^ i)) i) refl arm a)
+
+pub some_siren : (arm : ℕ) → arm < 4 → eqb (2 ^ arm) 0 ≡ false
+some_siren arm a = so _ (of_all_below 4 (λ i. not (eqb (2 ^ i) 0)) refl arm a)
+  where
+    so : (x : Bool) → not x ≡ true → x ≡ false
+    so x = grind_qf
+
+-- When another request goes first, its turn no longer counts as ahead.
+pub closer :
+    (last request waiting : ℕ)
+    → last < 5
+    → request < 5
+    → waiting < 32
+    → has waiting request ≡ true
+    → eqb (next_request last waiting) request ≡ false
+    → turn (next_request last waiting) + ahead (next_request last waiting) request ≤ ahead last request
+closer last request waiting l r w waits other =
+    let lasts = of_all_below 5 (λ i. all_below 5 (λ j. all_below 32 (λ k. fits i j k))) refl last l in
+    let requests = of_all_below 5 (λ j. all_below 32 (λ k. fits last j k)) lasts request r in
+    so (has waiting request) (eqb (next_request last waiting) request) _ _ waits other
+      (of_all_below 32 (λ k. fits last request k) requests waiting w)
+  where
+    fits : (i j k : ℕ) → Bool
+    fits i j k =
+        not (has k j)
+        || (eqb (next_request i k) j
+          || leb (turn (next_request i k) + ahead (next_request i k) j) (ahead i j))
+    so :
+        (x y : Bool) (m n : ℕ)
+        → x ≡ true
+        → y ≡ false
+        → (not x || (y || leb m n)) ≡ true
+        → m ≤ n
+    so x y m n = grind_qf
+
+-- At most the turns of all four others, and of three if the last wasn't this request itself.
+pub ahead_bound :
+    (last request : ℕ)
+    → last < 5
+    → request < 5
+    → (ahead last request ≤ cond (eqb request 4) 68 66)
+      × (eqb last request ≡ false → ahead last request ≤ 51)
+ahead_bound last request l r =
+    let lasts = of_all_below 5 (λ i. all_below 5 (λ j. fits i j)) refl last l in
+    so (eqb last request) _ _ (of_all_below 5 (λ j. fits last j) lasts request r)
+  where
+    fits : (i j : ℕ) → Bool
+    fits i j = leb (ahead i j) (cond (eqb j 4) 68 66) && (eqb i j || leb (ahead i j) 51)
+    so :
+        (x : Bool) (m n : ℕ)
+        → (leb m n && (x || leb m 51)) ≡ true
+        → (m ≤ n) × (x ≡ false → m ≤ 51)
+    so x m n = grind_qf

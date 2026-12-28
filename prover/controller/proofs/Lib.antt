@@ -4,23 +4,36 @@ mod proofs ⦃this_target : ThisTarget⦄ where
 from Prim.Native.Nat use ℕ
 from Rattle.controller.crate.needs use
     lamps-returns-clause-no_conflicts-goal, start-returns-clause-no_shortcuts-goal,
-    start-returns-clause-restart-goal, step-returns-clause-valid-goal,
+    start-returns-clause-serves_requests-goal, start-returns-clause-serves_sirens-goal,
+    start-returns-clause-starts_red-goal, step-returns-clause-valid-goal,
     step-returns-then-not-is_over-clause-valid-goal
-from Rattle.controller.specs use lamps, step
+from Rattle.controller.specs use
+    NoShortcuts, ServesRequests, ServesSirens, StartsRed, history, lamps, step
 from Rattle.controller.specs.Lemmas.Lights use lamps_apart
-from Rattle.controller.specs.Lemmas.Shortcuts use no_shortcuts, restart_is_red, step_valid
+from Rattle.controller.specs.Lemmas.Served use serves_requests, serves_sirens
+from Rattle.controller.specs.Lemmas.Shortcuts use no_shortcuts, starts_red, step_valid
 from Rattle.core.specs.Lemmas.Auto use with_powers
-from std.Path use ◌≡◌
+from std.List use List
+from std.Path use subst⁻¹, ◌≡◌
 
 -- The tactic proves that each function computes what `specs/Signal.antt` says. What follows from that is
--- proved in `lemmas/`, and is only cited here.
+-- proved in `lemmas/`, and only cited here.
 pub ruleset default_tactic = (with_powers)
 
-pub start-returns-clause-no_shortcuts {𝓁} : start-returns-clause-no_shortcuts-goal {𝓁}
-start-returns-clause-no_shortcuts known inputs = rw known.pack.ensures.value (no_shortcuts inputs)
+pub start-returns-clause-starts_red {𝓁} : start-returns-clause-starts_red-goal {𝓁}
+start-returns-clause-starts_red known = subst⁻¹ (λ s. StartsRed (history s)) known.pack.ensures.value starts_red
 
-pub start-returns-clause-restart {𝓁} : start-returns-clause-restart-goal {𝓁}
-start-returns-clause-restart known inputs few = rw known.pack.ensures.value (restart_is_red inputs few)
+pub start-returns-clause-no_shortcuts {𝓁} : start-returns-clause-no_shortcuts-goal {𝓁}
+start-returns-clause-no_shortcuts known =
+    subst⁻¹ (λ s. (inputs : List ℕ) → NoShortcuts (history s inputs)) known.pack.ensures.value no_shortcuts
+
+pub start-returns-clause-serves_requests {𝓁} : start-returns-clause-serves_requests-goal {𝓁}
+start-returns-clause-serves_requests known =
+    subst⁻¹ (λ s. ServesRequests (history s)) known.pack.ensures.value serves_requests
+
+pub start-returns-clause-serves_sirens {𝓁} : start-returns-clause-serves_sirens-goal {𝓁}
+start-returns-clause-serves_sirens known =
+    subst⁻¹ (λ s. ServesSirens (history s)) known.pack.ensures.value serves_sirens
 
 pub step-returns-then-not-is_over-clause-valid {𝓁} : step-returns-then-not-is_over-clause-valid-goal {𝓁}
 step-returns-then-not-is_over-clause-valid known =

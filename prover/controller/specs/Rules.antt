@@ -1,7 +1,7 @@
 -- What must always hold at the intersection, said only in terms of what comes in and what the lights show.
 -- Nothing here knows of the controller's states or timers, so a wrong timer can't make a rule look kept.
 
-from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
 from native.Bool use eqb, ltb
 from native.List use length
 from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
@@ -77,3 +77,69 @@ abbrev pub NoShortcuts : List ℕ → Type 0
 NoShortcuts [] = Unit
 NoShortcuts (now ∷ earlier) =
     ((light : ℕ) → light < 12 → Follows light (color now light) earlier) × NoShortcuts earlier
+
+-- For the rest, `shows` gives what the lights showed on each tick, for a list of inputs. Both lists have the
+-- latest first. The one that it gives is one longer, since the lights also show something before any input.
+-- `later ++ inputs` is a run that goes on: first `inputs`, and then `later`.
+
+abbrev pub always : (test : ℕ → Bool) → List ℕ → Bool
+always test [] = true
+always test (one ∷ others) = test one && always test others
+
+-- Whether one of the latest ticks passes a test, of as many as `count`.
+abbrev pub one_of : (count : ℕ) (test : ℕ → Bool) → List ℕ → Bool
+one_of (suc count) test (lamps ∷ earlier) = test lamps || one_of count test earlier
+one_of _ _ _ = false
+
+-- C. The restart lasts 10 ticks. Whatever comes in, every light is red on each of them.
+abbrev pub StartsRed : (shows : List ℕ → List ℕ) → Type 0
+StartsRed shows =
+    (inputs : List ℕ) → length inputs < 10 → always (λ lamps. eqb lamps 0) (shows inputs) ≡ true
+
+-- An input has a bit for each request, from the lowest on: N/S left, N/S straight, E/W left, E/W straight
+-- and Walk. The next four bits are the sirens on N, E, S and W.
+abbrev pub asks : (request input : ℕ) → Bool
+asks request input = eqb (input / 2 ^ request % 2) 1
+
+abbrev pub sirens : (input : ℕ) → ℕ
+sirens input = input / 32 % 16
+
+abbrev pub is_green : (lamps light : ℕ) → Bool
+is_green lamps light = eqb (color lamps light) green
+
+-- Whether the lights that a request is for are green, on both sides, or show WALK, on all four.
+abbrev pub is_served : (request lamps : ℕ) → Bool
+is_served request lamps =
+    cond (eqb request 0) (is_green lamps 1 && is_green lamps 7)
+      (cond (eqb request 1) (is_green lamps 0 && is_green lamps 6)
+        (cond (eqb request 2) (is_green lamps 4 && is_green lamps 10)
+          (cond (eqb request 3) (is_green lamps 3 && is_green lamps 9)
+            (is_green lamps 2 && is_green lamps 5 && is_green lamps 8 && is_green lamps 11))))
+
+-- Whether a request waits. Someone made it while its lights weren't green, and they haven't been since.
+abbrev pub waits : (request : ℕ) (inputs showed : List ℕ) → Bool
+waits request (input ∷ inputs) (now ∷ before ∷ showed) =
+    not (is_served request now)
+    && (waits request inputs (before ∷ showed)
+      || (asks request input && not (is_served request before)))
+waits request _ _ = false
+
+-- D. Nobody is forgotten. After any inputs at all, if a request waits and no siren is on, a car gets its
+-- green within 75 ticks, and a walker gets WALK within 77.
+abbrev pub ServesRequests : (shows : List ℕ → List ℕ) → Type 0
+ServesRequests shows =
+    (request : ℕ) (inputs later : List ℕ)
+    → request < 5
+    → waits request inputs (shows inputs) ≡ true
+    → always (λ input. eqb (sirens input) 0) later ≡ true
+    → length later ≡ cond (eqb request 4) 77 75
+    → one_of (length later) (is_served request) (shows (later ++ inputs)) ≡ true
+
+-- And a siren that stays on, with no other, gets a green for its arm's straight light within 11.
+abbrev pub ServesSirens : (shows : List ℕ → List ℕ) → Type 0
+ServesSirens shows =
+    (arm : ℕ) (inputs later : List ℕ)
+    → arm < 4
+    → always (λ input. eqb (sirens input) (2 ^ arm)) later ≡ true
+    → length later ≡ 11
+    → one_of (length later) (λ lamps. is_green lamps (3 * arm)) (shows (later ++ inputs)) ≡ true

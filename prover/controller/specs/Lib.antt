@@ -1,5 +1,6 @@
 pub mod Lemmas
 pub mod Rules
 pub mod Signal
+pub mod Waits
 pub from Rules use *
 pub from Signal use *
