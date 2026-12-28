@@ -17,17 +17,19 @@ const RULE_FOLDER = "node_modules/.cache/semgrep";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Downloads a set of security rules, unless last week's copy is still here.
+ * Downloads a set of security rules, unless last week's copy is still here. Some sets come as YAML and some as
+ * JSON, and that changes from time to time. JSON is YAML too, so that's what they're all saved as.
  * @param {string} name
  */
 async function fetchRules(name) {
-  const file = `${RULE_FOLDER}/${name}.json`;
+  const file = `${RULE_FOLDER}/${name}.yaml`;
   const saved = statSync(file, { throwIfNoEntry: false });
   if (saved && Date.now() - saved.mtimeMs < WEEK) return file;
   const response = await fetch(`https://semgrep.dev/c/p/${name}`);
   const rules = await response.text();
-  if (!response.ok || !rules.startsWith('{"rules"')) {
-    throw new Error(`Couldn't download the ${name} rules: HTTP ${response.status}`);
+  if (!response.ok || !/^(?:\{\s*"rules"|rules:)/.test(rules)) {
+    const start = JSON.stringify(rules.slice(0, 80));
+    throw new Error(`Couldn't download the ${name} rules: HTTP ${response.status}, ${start}`);
   }
   mkdirSync(RULE_FOLDER, { recursive: true });
   writeFileSync(file, rules);
