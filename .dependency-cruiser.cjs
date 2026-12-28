@@ -1,4 +1,4 @@
-// The split between the parts, as rules. docs/adr/0002 says why the parts exist.
+// The split between the parts, as rules. docs/decisions/0002-no-bundler.md says why the parts exist.
 module.exports = {
   forbidden: [
     {
