@@ -1,7 +1,11 @@
 import { cpSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { PROOF_IMAGE } from "./proof-image.mjs";
 
 const project = resolve(import.meta.dirname, "../..");
+
+/** The one command that repeats the proof. It works unchanged in PowerShell, WSL2 and Linux. */
+export const VERIFY_COMMAND = `docker run --rm --network none -v "\${PWD}:/project:ro" ${PROOF_IMAGE} sh /project/verify.sh`;
 
 /** The files in prover/ that signal is built from, by the list that verify.sh goes by. */
 export function sourceFiles() {

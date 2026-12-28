@@ -1,0 +1,15 @@
+// Hosts dist/ on Cloudflare, as plain files with no code of its own. Only tonyt908.com/intersection comes here.
+// The rest of the site stays with its own Worker. docs/runbook.md says how to deploy and how to undo it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unbreakable-intersection",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  "routes": [
+    { "pattern": "tonyt908.com/intersection", "zone_name": "tonyt908.com" },
+    { "pattern": "tonyt908.com/intersection/*", "zone_name": "tonyt908.com" },
+  ],
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+}
