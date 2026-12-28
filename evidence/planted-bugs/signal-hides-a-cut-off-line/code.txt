@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: f0ab64e4-56d4-4f84-8dae-cee367d004c6
+INFO: Invocation ID: 6cfc12e3-1f74-4d36-878a-51c9c1f1946b
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -21,7 +21,7 @@ error: record `Rattle.signal.crate.needs.run-known-10` has no field `if-count-eq
 found 1 error
 Target //signal:signal failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 8.172s, Critical Path: 7.26s
+INFO: Elapsed time: 4.861s, Critical Path: 4.50s
 INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

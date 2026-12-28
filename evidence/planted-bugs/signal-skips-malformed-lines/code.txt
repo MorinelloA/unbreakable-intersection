@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: d74f5aca-3766-4613-b3d9-f003623066ea
+INFO: Invocation ID: 7b74ea3d-87fd-4d0d-ad40-8bfe97c9c767
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,8 +7,6 @@ Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
-[16 / 62] checking cached actions
-[60 / 65] Checking the theorem of //signal:signal.tests; 0s disk-cache, processwrapper-sandbox ... (2 actions running)
 [61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
 
@@ -25,7 +23,7 @@ error: `record {not-then-count-lt9 : record {branch : Either {𝓁, 0, 0} record
 found 1 error
 Target //signal:signal failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.441s, Critical Path: 8.52s
+INFO: Elapsed time: 3.642s, Critical Path: 3.14s
 INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

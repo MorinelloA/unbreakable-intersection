@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: e4df34e6-9fcb-491f-9783-9cf8a44dd6a5
+INFO: Invocation ID: eac87069-7e3f-47b9-85f2-f4ea7da41484
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -29,9 +29,9 @@ error: list a hypothesis at its arguments, write the step by hand, or call `grin
         RattleTyping.Proofs.Citations use Either, Equal, Natural, cons, empty_list; from RattleTyping.Scalars use IsNoneOf, int_sort)
 
 error: `step` has goals that its tactic doesn't prove
-  --> controller/src/lib.rt:56:1
+  --> controller/src/lib.rt:57:1
    |
-56 | pub fn step(state: u32, input: u32) -> u32
+57 | pub fn step(state: u32, input: u32) -> u32
    | ^
       this-call : ThisCall
       args : { state : ℕ; input : ℕ; }
@@ -114,7 +114,7 @@ error: `step` has goals that its tactic doesn't prove
         value-is : match-phase.value ≡ choose.result
       }
       ranges-match-phase : { value : match-phase.value < (2 ^ 32); }
-    goal returns, line 80 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
+    goal returns, line 81 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -127,7 +127,7 @@ error: `step` has goals that its tactic doesn't prove
 found 2 errors
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 13.822s, Critical Path: 13.27s
+INFO: Elapsed time: 9.043s, Critical Path: 8.76s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

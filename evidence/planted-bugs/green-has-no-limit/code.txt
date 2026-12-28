@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 65a752f8-0835-42f5-ac55-86a2f05640f8
+INFO: Invocation ID: 0a5c0a25-97c5-4e12-ab6d-ca24e96cc678
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -8,15 +8,14 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
-[20 / 22] [Prepa] Checking the theorem of //controller:controller
-[20 / 22] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `is_go_over` has goals that its tactic doesn't prove
-   --> controller/src/lib.rt:138:1
+   --> controller/src/lib.rt:139:1
     |
-138 | fn is_go_over(stage: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+139 | fn is_go_over(stage: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
     | ^
       this-call : ThisCall
       args : { stage : ℕ; ticks : ℕ; waiting : ℕ; asked : ℕ; sirens : ℕ; }
@@ -77,7 +76,7 @@ error: `is_go_over` has goals that its tactic doesn't prove
         }
         value-is : if-sirens-ne0.value ≡ if-stage-eq4.value
       }
-    goal returns, line 150 : ⟦result ≡ specs.is_go_over stage ticks waiting asked sirens⟧ where stage = args.stage, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = if-sirens-ne0.value
+    goal returns, line 151 : ⟦result ≡ specs.is_go_over stage ticks waiting asked sirens⟧ where stage = args.stage, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = if-sirens-ne0.value
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
       -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.is_go_over-ensures-value {𝓁} record {} known.this-call known.args.stage known.args.ticks known.args.waiting known.args.asked known.args.sirens known.if-sirens-ne0.value`
       -- at `Rattle.controller.specs.Signal.is_go_over known.args.stage known.args.ticks known.args.waiting known.args.asked known.args.sirens` = `std.Bool.true`, `known.if-sirens-ne0.value`
@@ -95,7 +94,7 @@ error: `is_go_over` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 11.922s, Critical Path: 11.40s
+INFO: Elapsed time: 6.895s, Critical Path: 6.60s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

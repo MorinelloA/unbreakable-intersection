@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: f60df48e-02c1-4bde-a0b8-9f0d8c47eff3
+INFO: Invocation ID: 6c83295f-81fb-4469-b26d-7beb7e43999b
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -70,7 +70,7 @@ Use --verbose_failures to see the command lines of failed build steps.
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
-INFO: Elapsed time: 6.069s, Critical Path: 5.31s
+INFO: Elapsed time: 4.239s, Critical Path: 3.85s
 INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

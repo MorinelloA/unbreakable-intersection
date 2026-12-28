@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 125d35be-e042-42dc-8b70-1068c83c4c91
+INFO: Invocation ID: 555d2097-77e2-4313-a786-2159f1d870b8
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,17 +7,16 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
-[13 / 22] Running the object step of @rattle//library/core:core; 1s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[19 / 22] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
 [20 / 22] [Prepa] Checking the theorem of //controller:controller
 [20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `is_over` has goals that its tactic doesn't prove
-   --> controller/src/lib.rt:126:1
+   --> controller/src/lib.rt:127:1
     |
-126 | fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+127 | fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
     | ^
       this-call : ThisCall
       args : { stage : ℕ; phase : ℕ; ticks : ℕ; waiting : ℕ; asked : ℕ; sirens : ℕ; }
@@ -55,7 +54,7 @@ error: `is_over` has goals that its tactic doesn't prove
         all_red_ticks : { result : ℕ; ensures : ⟦value : result ≡ specs.all_red_ticks stage⟧ where stage = args.stage, result = all_red_ticks.result; range : all_red_ticks.result < (2 ^ 32); }
         value-is : match-phase.value ≡ leb all_red_ticks.result args.ticks
       }
-    goal returns, line 134 : ⟦result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = args.stage, phase = args.phase, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = match-phase.value
+    goal returns, line 135 : ⟦result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = args.stage, phase = args.phase, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = match-phase.value
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -68,7 +67,7 @@ error: `is_over` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 18.855s, Critical Path: 18.06s
-INFO: 10 processes: 3 internal, 7 processwrapper-sandbox.
+INFO: Elapsed time: 8.197s, Critical Path: 7.86s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

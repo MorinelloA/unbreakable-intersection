@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 9633500d-64b7-4f69-95b9-2f0ec45b168d
+INFO: Invocation ID: 5761dc72-11f9-4b30-a19f-695755d62673
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -8,15 +8,15 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
-[20 / 22] checking cached actions
-[20 / 22] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[20 / 22] [Prepa] Checking the theorem of //controller:controller
+[20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `lights` has goals that its tactic doesn't prove
-  --> controller/src/lib.rt:96:1
+  --> controller/src/lib.rt:97:1
    |
-96 | fn lights(stage: u32) -> u32
+97 | fn lights(stage: u32) -> u32
    | ^
       this-call : ThisCall
       args : { stage : ℕ; }
@@ -72,7 +72,7 @@ error: `lights` has goals that its tactic doesn't prove
         value-is : match-stage.value ≡ 0
       }
       ranges-match-stage : { value : match-stage.value < (2 ^ 32); }
-    goal returns, line 110 : ⟦result ≡ specs.lights stage⟧ where stage = args.stage, result = match-stage.value
+    goal returns, line 111 : ⟦result ≡ specs.lights stage⟧ where stage = args.stage, result = match-stage.value
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
       -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.lights-ensures-value {𝓁} record {} known.this-call known.args.stage known.match-stage.value`
       -- at `Rattle.controller.specs.Signal.lights known.args.stage` = `4097`, `known.match-stage.value` = `266305`, `known.args.stage` = `1`, `Prim.Native.Nat.compare known.args.stage 0` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.stage 0` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.stage 1` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.stage 1` = `std.Bool.true`,
@@ -89,7 +89,7 @@ error: `lights` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 12.800s, Critical Path: 12.08s
+INFO: Elapsed time: 8.042s, Critical Path: 7.68s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

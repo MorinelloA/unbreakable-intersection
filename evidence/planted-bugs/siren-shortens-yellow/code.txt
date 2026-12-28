@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 13cd7261-6b53-4c49-a206-1e7c21aff15b
+INFO: Invocation ID: 6ffe4bcb-0482-4ea9-91dc-bb6078ddc9b4
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,8 +7,7 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
-[14 / 22] Running the object step of @rattle//library/core:core; 0s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[18 / 22] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox ... (2 actions running)
+[12 / 22] Running the object step of @rattle//library/core:core; 0s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
 [20 / 22] [Prepa] Checking the theorem of //controller:controller
 [20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
@@ -16,9 +15,9 @@ ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //contr
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
 error: `is_over` has goals that its tactic doesn't prove
-   --> controller/src/lib.rt:126:1
+   --> controller/src/lib.rt:127:1
     |
-126 | fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+127 | fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
     | ^
       this-call : ThisCall
       args : { stage : ℕ; phase : ℕ; ticks : ℕ; waiting : ℕ; asked : ℕ; sirens : ℕ; }
@@ -62,7 +61,7 @@ error: `is_over` has goals that its tactic doesn't prove
         all_red_ticks : { result : ℕ; ensures : ⟦value : result ≡ specs.all_red_ticks stage⟧ where stage = args.stage, result = all_red_ticks.result; range : all_red_ticks.result < (2 ^ 32); }
         value-is : match-phase.value ≡ leb all_red_ticks.result args.ticks
       }
-    goal returns, line 134 : ⟦result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = args.stage, phase = args.phase, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = match-phase.value
+    goal returns, line 135 : ⟦result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = args.stage, phase = args.phase, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = match-phase.value
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
       -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.is_over-ensures-value {𝓁} record {} known.this-call known.args.stage known.args.phase known.args.ticks known.args.waiting known.args.asked known.args.sirens known.match-phase.value`
       -- at `Rattle.controller.specs.Signal.is_over known.args.stage known.args.phase known.args.ticks known.args.waiting known.args.asked known.args.sirens` = `std.Bool.false`, `known.match-phase.value`
@@ -80,8 +79,7 @@ error: `is_over` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-[21 / 22] checking cached actions
-INFO: Elapsed time: 16.333s, Critical Path: 14.94s
+INFO: Elapsed time: 9.333s, Critical Path: 8.94s
 INFO: 10 processes: 3 internal, 7 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

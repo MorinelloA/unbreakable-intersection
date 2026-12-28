@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: a12aacac-74ab-4829-a736-a12ce797136d
+INFO: Invocation ID: b1ff6204-e7e6-4516-907b-ac9dac6dac98
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,15 +7,11 @@ Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //signal:signal (2 packages loaded, 28 targets configured).
-[1 / 1] no actions running
-[60 / 65] Checking the theorem of //signal:signal.tests; 0s disk-cache, processwrapper-sandbox ... (2 actions running)
 [61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
-[62 / 65] [Prepa] Checking the verdict of //signal:signal
-[62 / 65] Checking the verdict of //signal:signal; 1s disk-cache, processwrapper-sandbox
 INFO: Found 1 target...
 Target //signal:signal up-to-date:
   bazel-bin/signal/signal
-INFO: Elapsed time: 19.607s, Critical Path: 16.98s
-INFO: 4 processes: 12 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Elapsed time: 4.886s, Critical Path: 4.41s
+INFO: 4 processes: 12 action cache hit, 1 disk cache hit, 1 internal, 2 processwrapper-sandbox.
 INFO: Build completed successfully, 4 total actions
 rattle-check: OK: every proof obligation was discharged.

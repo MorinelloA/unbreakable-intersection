@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: c438d1e1-df79-4029-8d23-12357bfbf41a
+INFO: Invocation ID: 1930f4f7-93c9-4395-a8f1-09c4cf92f113
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,9 +7,7 @@ Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
-[1 / 1] no actions running
-[60 / 65] Checking the theorem of //signal:signal.tests; 1s disk-cache, processwrapper-sandbox ... (2 actions running)
-[61 / 65] Checking the theorem of //signal:signal; 2s disk-cache, processwrapper-sandbox
+[61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
 
 Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
@@ -32,7 +30,7 @@ error: `rw`: no occurrence of the path's left endpoint in the hypothesis's type.
 found 2 errors
 Target //signal:signal failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 14.716s, Critical Path: 11.17s
+INFO: Elapsed time: 5.474s, Critical Path: 4.78s
 INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: e37d48fa-0256-429b-9b2b-479449f409f3
+INFO: Invocation ID: 3a8d549e-2ce8-4c8a-925a-4866ee8651dd
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,8 +7,7 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
-[12 / 22] Running the object step of @rattle//library/core:core; 0s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[19 / 22] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
 [20 / 22] [Prepa] Checking the theorem of //controller:controller
 [20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
@@ -30,9 +29,9 @@ error: list a hypothesis at its arguments, write the step by hand, or call `grin
         Natural, cons, empty_list; from RattleTyping.Scalars use IsNoneOf, Unequal, int_sort)
 
 error: `step` has goals that its tactic doesn't prove
-  --> controller/src/lib.rt:56:1
+  --> controller/src/lib.rt:57:1
    |
-56 | pub fn step(state: u32, input: u32) -> u32
+57 | pub fn step(state: u32, input: u32) -> u32
    | ^
       this-call : ThisCall
       args : { state : ℕ; input : ℕ; }
@@ -113,7 +112,7 @@ error: `step` has goals that its tactic doesn't prove
         value-is : match-phase.value ≡ choose.result
       }
       ranges-match-phase : { value : match-phase.value < (2 ^ 32); }
-    goal returns, line 79 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
+    goal returns, line 80 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -126,7 +125,7 @@ error: `step` has goals that its tactic doesn't prove
 found 2 errors
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 18.589s, Critical Path: 16.38s
-INFO: 10 processes: 3 internal, 7 processwrapper-sandbox.
+INFO: Elapsed time: 8.752s, Critical Path: 8.40s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

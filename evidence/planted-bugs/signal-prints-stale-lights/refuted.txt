@@ -1,100 +1,19 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-Extracting Bazel installation...
-Starting local Bazel server (9.3.1) and connecting to it...
-INFO: Invocation ID: bfb6a4c7-2c0f-4eab-90d4-05f07b02a382
-Computing main repo mapping: 
+INFO: Invocation ID: 7b80cf39-14e2-45ab-a9fe-1e892465c245
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
-Loading: 0 packages loaded
-    currently loading: signal
-Analyzing: target //signal:signal (1 packages loaded)
-Analyzing: target //signal:signal (2 packages loaded)
-Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
-Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
 
-Analyzing: target //signal:signal (28 packages loaded, 323 targets configured)
-
-Analyzing: target //signal:signal (48 packages loaded, 1607 targets configured)
-
-Analyzing: target //signal:signal (54 packages loaded, 3611 targets configured)
-
-Analyzing: target //signal:signal (54 packages loaded, 4520 targets configured)
-
-Analyzing: target //signal:signal (66 packages loaded, 4522 targets configured)
-
-Analyzing: target //signal:signal (97 packages loaded, 4522 targets configured)
-
-Analyzing: target //signal:signal (114 packages loaded, 4555 targets configured)
-
-Analyzing: target //signal:signal (133 packages loaded, 4962 targets configured)
-
-Analyzing: target //signal:signal (142 packages loaded, 5412 targets configured)
-
-Analyzing: target //signal:signal (160 packages loaded, 7598 targets configured)
-
-Analyzing: target //signal:signal (165 packages loaded, 8019 targets configured)
-
-Analyzing: target //signal:signal (165 packages loaded, 8019 targets configured)
-
-Analyzing: target //signal:signal (175 packages loaded, 8240 targets configured)
-
-INFO: Analyzed target //signal:signal (175 packages loaded, 8321 targets configured).
-[1 / 1] no actions running
-[4 / 65] [Prepa] Action external/rattle+/bazel/compiler_logic.hashes ... (2 actions, 0 running)
-[7 / 65] Action external/rattle+/bazel/logic.hashes; 0s disk-cache ... (3 actions, 0 running)
-[26 / 65] Checking the logic of @rattle//bazel:checked_logic; 1s disk-cache
-[27 / 65] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
-[28 / 65] Checking the logic of @rattle//bazel:checked_linux_logic; 1s disk-cache ... (2 actions, 0 running)
-[29 / 65] Checking the contracts of @rattle//library/core:core; 2s disk-cache
-[30 / 65] [Prepa] Checking the theorem of @rattle//library/global:global.tests
-[34 / 65] Checking the theorem of @rattle//library/core:core; 0s disk-cache ... (6 actions, 0 running)
-[34 / 65] Checking the theorem of @rattle//library/core:core; 1s disk-cache ... (6 actions, 0 running)
-[34 / 65] Checking the theorem of @rattle//library/core:core; 3s disk-cache ... (6 actions, 0 running)
-[34 / 65] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[34 / 65] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (6 actions, 2 running)
-[34 / 65] Checking the contracts of //controller:controller; 4s disk-cache, processwrapper-sandbox ... (6 actions, 2 running)
-[38 / 65] Checking the contracts of //controller:controller; 6s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[41 / 65] Checking the contracts of //controller:controller; 7s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[42 / 65] Checking the contracts of //controller:controller; 8s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[45 / 65] Checking the contracts of //controller:controller; 10s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[46 / 65] Checking the contracts of //controller:controller; 11s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[48 / 65] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[49 / 65] Checking the theorem of //controller:controller; 4s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[50 / 65] Checking the theorem of @rattle//library/core:core; 28s disk-cache ... (5 actions, 0 running)
-[50 / 65] Checking the typing of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[51 / 65] Checking the theorem of @rattle//library/core:core; 31s disk-cache ... (4 actions, 0 running)
-[52 / 65] Checking the theorem of @rattle//library/core:core; 40s disk-cache ... (4 actions, 0 running)
-[53 / 65] Checking the theorem of @rattle//library/core:core; 42s disk-cache ... (3 actions, 0 running)
-[53 / 65] Checking the theorem of @rattle//library/core:core; 52s disk-cache ... (3 actions, 0 running)
-[54 / 65] Checking the theorem of @rattle//library/core:core; 53s disk-cache ... (5 actions, 0 running)
-[54 / 65] Checking the theorem of @rattle//library/core:core; 55s disk-cache ... (5 actions, 0 running)
-[54 / 65] Checking the theorem of @rattle//library/core:core; 65s disk-cache ... (5 actions, 0 running)
-[54 / 65] Checking the theorem of @rattle//library/core:core; 95s disk-cache ... (5 actions, 0 running)
-[54 / 65] Checking the theorem of //signal:signal.tests; 0s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[54 / 65] Checking the theorem of //signal:signal.tests; 1s disk-cache, processwrapper-sandbox ... (5 actions, 2 running)
-[55 / 65] Checking the theorem of //signal:signal.tests; 7s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[55 / 65] Checking the theorem of //signal:signal.tests; 8s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[55 / 65] Checking the theorem of //signal:signal.tests; 17s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[55 / 65] Checking the theorem of //signal:signal.tests; 21s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
-[56 / 65] Checking the theorem of @rattle//library/core:core; 131s disk-cache ... (3 actions, 0 running)
-[56 / 65] Checking the theorem of @rattle//library/core:core; 132s disk-cache ... (3 actions, 0 running)
-[56 / 65] Checking the theorem of @rattle//library/core:core; 142s disk-cache ... (3 actions, 0 running)
-[57 / 65] Checking the theorem of @rattle//library/core:core; 144s disk-cache ... (3 actions, 0 running)
-[58 / 65] Checking the theorem of @rattle//library/core:core; 146s disk-cache ... (2 actions, 0 running)
-[58 / 65] Checking the theorem of @rattle//library/core:core; 155s disk-cache ... (2 actions, 0 running)
-[58 / 65] Checking the theorem of @rattle//library/core:core; 185s disk-cache ... (2 actions, 0 running)
-[59 / 65] Checking the theorem of @rattle//library/std:std; 158s disk-cache ... (2 actions, 0 running)
-[60 / 65] Checking the theorem of @rattle//library/std:std; 160s disk-cache
-[61 / 65] [Prepa] Checking the typing of @rattle//library/std:std ... (2 actions, 0 running)
-[62 / 65] [Sched] Checking the verdict of //signal:signal; Downloading external/rattle+/library/core/core.theorem
-[62 / 65] [Sched] Checking the verdict of //signal:signal; Downloading external/rattle+/library/core/core.theorem; 11s
+INFO: Analyzed target //signal:signal (2 packages loaded, 28 targets configured).
+[61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
+[62 / 65] [Prepa] Checking the verdict of //signal:signal
 [62 / 65] Checking the verdict of //signal:signal; 0s disk-cache, processwrapper-sandbox
-[63 / 65] [Prepa] RattlePublish signal/signal
 INFO: Found 1 target...
 Target //signal:signal up-to-date:
   bazel-bin/signal/signal
-INFO: Elapsed time: 298.482s, Critical Path: 267.15s
-INFO: 65 processes: 49 disk cache hit, 5 internal, 11 processwrapper-sandbox.
-INFO: Build completed successfully, 65 total actions
+INFO: Elapsed time: 9.547s, Critical Path: 8.51s
+INFO: 4 processes: 12 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions
 rattle-check: OK: every proof obligation was discharged.
