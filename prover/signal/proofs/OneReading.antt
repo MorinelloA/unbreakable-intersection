@@ -1,5 +1,5 @@
 -- A text stands for only one list of inputs. So where the contract says that there are inputs with the text
--- that was read, it never has a choice.
+-- that was read, and that all of them are answered, it has no choice of which.
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
 from Rattle.signal.crate.proofs.Lines use length_characters

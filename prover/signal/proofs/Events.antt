@@ -5,6 +5,7 @@
 -- What one more read or write does to the calls so far.
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌≤◌
+from Prim.Native.String use String
 from Rattle.signal.specs use Answers, Behind, HasFailed, SawEnd, has_succeeded, is_expected
 from Rattle.std.specs.System.Io use
     Exchange, Reads, StartsWith, Writes, bytes_in, bytes_out, bytes_read, count_of, decode, is_transfer
@@ -16,7 +17,7 @@ from RattleGenerated.Prelude use Err, Ok, Result
 from RattleIntegers.Integer use negsuc, pos, ℤ
 from RattleLanguage.Options use all
 from native.List use drop, length, replicate, take
-from std.Bool use true, ◌||◌
+from std.Bool use false, true, ◌||◌
 from std.List use List, [], ◌++◌, ◌∷◌
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
@@ -77,6 +78,14 @@ mod _ {io after : List Exchange} where
   pub write_expected :
       {bytes : List ℕ} (it : Writes 1 bytes io after) → is_expected it.call ≡ true
   write_expected it = ap (is_transfer "read" 0 it.call ||◌) (is_a_write it) ∙ or_true _
+
+  pub write_is_no_read :
+      {bytes : List ℕ} (it : Writes 1 bytes io after) → is_transfer "read" 0 it.call ≡ false
+  write_is_no_read it =
+      ap
+        (λ (name : String).
+          is_transfer "read" 0 (record it.call { request = record it.call.request { name = name } }))
+        it.name
 
   mod _ {inputs rest : List ℕ} where
     pub after_read : {size : ℕ} (it : Reads 0 size io after)

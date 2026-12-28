@@ -5,7 +5,7 @@ from Rattle.controller.specs use after, history, lamps, start, step
 from Rattle.controller.specs.Lemmas.Lights use lamps_apart
 from Rattle.controller.specs.Lemmas.Shortcuts use no_shortcuts
 from Rattle.signal.specs use
-    AllApart, Answering, Answers, Behind, characters, line, lines, text_of
+    AllApart, Answering, Answers, Behind, IsInTime, characters, line, lines, text_of
 from Rattle.std.specs.Lemmas.Io use append_assoc, append_nothing
 from Rattle.std.specs.System.Io use Exchange, bytes_out
 from native.Bool use all_below, eqb, eqb-eq-true_iff, leb, leb-eq-true_iff, ltb, ltb-eq-true_iff, of_all_below
@@ -90,12 +90,14 @@ pub answering :
     → Answers calls inputs rest unwritten
     → length rest ≤ 4105
     → length unwritten ≤ 13
+    → IsInTime calls
     → Answering calls
-answering inputs rest unwritten answers little soon = record {
+answering inputs rest unwritten answers little soon in_time = record {
   inputs = inputs;
   rest = rest;
   unwritten = unwritten;
   answers = answers;
+  in_time = in_time;
   reads_little = little;
   writes_soon = soon;
   no_conflicts = all_apart inputs;

@@ -66,18 +66,6 @@ abbrev pub AllApart : (shown : List ℕ) → Type 0
 AllApart [] = Unit
 AllApart (lamps ∷ earlier) = NoConflicts lamps × AllApart earlier
 
--- At any moment. It answers what it has read before it reads more, so it's never behind by more than one
--- buffer, and by one line of its own. The lights that it prints keep rules A and B.
-pub record Answering (calls : List Exchange) : Type 0 where
-  pub inputs : List ℕ
-  pub rest : List ℕ
-  pub unwritten : List ℕ
-  pub answers : Answers calls inputs rest unwritten
-  pub reads_little : length rest ≤ 4105
-  pub writes_soon : length unwritten ≤ 13
-  pub no_conflicts : AllApart (history start inputs)
-  pub no_shortcuts : NoShortcuts (history start inputs)
-
 abbrev pub has_succeeded : Exchange → Bool
 has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
 
@@ -86,16 +74,42 @@ abbrev pub Behind : List Exchange → (inputs rest unwritten : List ℕ) → Typ
 Behind calls inputs rest unwritten =
     Answers calls inputs rest unwritten × (all has_succeeded calls ≡ true)
 
-abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+-- It has answered each line that it has read to its end. Of the next one it has read only some characters, or
+-- none.
+abbrev pub IsUpToDate : List Exchange → Type 0
+IsUpToDate calls =
+    (inputs : List ℕ) × (input count : ℕ) × Behind calls inputs (characters input count) [] × (count ≤ 9)
+
+abbrev pub EndsWith : List Exchange → (List Exchange → Exchange → Type 0) → Type 0
 EndsWith calls Holds =
-    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds earlier last
+
+-- If its last call was a read, it was up to date before it. And no earlier call failed.
+abbrev pub IsInTime : List Exchange → Type 0
+IsInTime calls =
+    EndsWith calls λ earlier last.
+      (is_transfer "read" 0 last ≡ true → IsUpToDate earlier) × (all has_succeeded earlier ≡ true)
+
+-- After each call. So it answers a line before it asks for more, and makes no call after one that failed. What
+-- it has read and not answered is at most a buffer of 4096 bytes and the start of a line, and it answers one
+-- line at a time. The lights that it prints keep rules A and B.
+pub record Answering (calls : List Exchange) : Type 0 where
+  pub inputs : List ℕ
+  pub rest : List ℕ
+  pub unwritten : List ℕ
+  pub answers : Answers calls inputs rest unwritten
+  pub in_time : IsInTime calls
+  pub reads_little : length rest ≤ 4105
+  pub writes_soon : length unwritten ≤ 13
+  pub no_conflicts : AllApart (history start inputs)
+  pub no_shortcuts : NoShortcuts (history start inputs)
 
 abbrev pub HasFailed : List Exchange → Type 0
 HasFailed calls =
-    EndsWith calls λ last. (is_expected last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+    EndsWith calls λ _ last. (is_expected last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
 
 abbrev pub SawEnd : List Exchange → Type 0
-SawEnd calls = EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0)
+SawEnd calls = EndsWith calls λ _ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0)
 
 -- The input has ended, each of its lines is an input, and all of them are answered.
 abbrev pub IsDone : List Exchange → Type 0

@@ -1,8 +1,9 @@
 //! Runs the proved controller on its input, one line for each tick.
 //!
-//! It prints the lights at `start`. Then it reads a line, prints the lights after that tick, and so on. A line
-//! that it reads is nine characters, each 0 or 1: the requests for N/S left, N/S straight, E/W left, E/W
-//! straight and Walk, and the sirens on N, E, S and W. A line that it prints is twelve letters, each R, Y or G.
+//! It prints the lights at `start`. Then it reads a line, prints the lights after that tick, and so on. It
+//! answers each line before it waits for the next. A line that it reads is nine characters, each 0 or 1: the
+//! requests for N/S left, N/S straight, E/W left, E/W straight and Walk, and the sirens on N, E, S and W. A
+//! line that it prints is twelve letters, each R, Y or G.
 //!
 //! It exits with 0 at the end of the input, with 1 if it can't read or write, and with 2 at a malformed line.
 

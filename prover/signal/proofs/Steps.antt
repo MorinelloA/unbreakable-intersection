@@ -2,7 +2,8 @@
 
 from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
 from Rattle.controller.specs use after, history, lamps, start, step
-from Rattle.signal.crate.proofs.Events use HasRead, HasWritten, after_read, after_write, drop_shortens, read_more, take_shortens
+from Rattle.signal.crate.proofs.Events use
+    HasRead, HasWritten, after_read, after_write, drop_shortens, read_more, take_shortens, write_is_no_read
 from Rattle.signal.crate.proofs.Lines use answering, length_characters, next_character, next_line, with_bit
 from Rattle.signal.specs use
     Answering, Behind, HasPrinted, IsDone, IsMalformed, Owes, Reading, SawEnd, characters, first, is_input, line
@@ -147,13 +148,17 @@ pub answers_a_read :
     → size ≡ 4096
     → Reads 0 size io after
     → Answering after
-answers_a_read {input} {count} it whole call =
+answers_a_read {io} {input} {count} it whole call =
     let bytes = bytes_read call.call in
     let long = length-append (characters input count ++ []) bytes in
     let start = length-append (characters input count) [] in
+    let up_to_date =
+      subst (λ rest. Behind io it.inputs rest []) (append_nothing (characters input count)) it.behind in
     answering it.inputs ((characters input count ++ []) ++ bytes) [] (after_read call it.behind.0)
       (omega only (long, start, length_characters input count, it.count_fits, call.has_bytes, call.at_most, whole))
       omega
+      (io, call.call, call.is_next,
+        ((λ _. (it.inputs, input, count, up_to_date, it.count_fits)), it.behind.1))
 
 pub answers_a_write :
     {io after : List Exchange} {inputs rest left : List ℕ}
@@ -162,7 +167,9 @@ pub answers_a_write :
     → length left ≤ 13
     → Writes 1 left io after
     → Answering after
-answers_a_write {inputs} {rest} {left} behind few short call =
+answers_a_write {io} {inputs} {rest} {left} behind few short call =
     let count = count_of call.call in
     answering inputs rest (drop count left) (after_write call behind.0) few
       (omega only (drop_shortens count left, short))
+      (io, call.call, call.is_next,
+        ((λ is_read. absurd (cc only (is_read, write_is_no_read call))), behind.1))
