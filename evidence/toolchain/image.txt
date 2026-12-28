@@ -1,0 +1,22 @@
+The image ghcr.io/rattle-tools/rattle@sha256:63a26ab8cb51849f2247d9e47f4b2af3a6fcb786e558e908f761bcdba9cdddc8
+Rattle's commit 3237c1496bb7566637d2bacf51c67d8c984d4e56
+
+In antt, rattle, x86-model, which come from Rattle's repository:
+  Files that are the same as in that commit: 33864
+  Files that are different: 0
+  Files that it doesn't have: 1
+    rattle/build/rattle
+
+What else the image has in /opt/rattle, with the number of files:
+  INSTALL.md: 1
+  LICENSE: 1
+  NOTICE: 1
+  NOTICE.rattle-toolchain: 1
+  SHA256SUMS: 1
+  TOOLCHAIN.json: 1
+  VARIANT: 1
+  bin: 4
+  cache: 18712
+  lib: 43
+  notices: 1329
+  share: 1

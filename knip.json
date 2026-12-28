@@ -5,6 +5,7 @@
     "site/app/check-worker.mjs!",
     "tools/*.mjs",
     "tools/checks/*.mjs",
+    "tools/toolchain-check/*.mjs",
     "tools/toolchain-check/browser/*.mjs"
   ],
   "project": [
