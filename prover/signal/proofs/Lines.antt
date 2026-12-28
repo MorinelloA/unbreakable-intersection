@@ -1,0 +1,103 @@
+-- What one more character does to a line, and one more line to the text so far.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs use after, history, lamps, start, step
+from Rattle.controller.specs.Lemmas.Lights use lamps_apart
+from Rattle.controller.specs.Lemmas.Shortcuts use no_shortcuts
+from Rattle.signal.specs use
+    AllApart, Answering, Answers, Behind, characters, line, lines, text_of
+from Rattle.std.specs.Lemmas.Io use append_assoc, append_nothing
+from Rattle.std.specs.System.Io use Exchange, bytes_out
+from native.Bool use all_below, eqb, eqb-eq-true_iff, leb, leb-eq-true_iff, ltb, ltb-eq-true_iff, of_all_below
+from native.List use length, length-append
+from std.Bool use Bool, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub are_same : (a b : List ℕ) → Bool
+are_same [] [] = true
+are_same (x ∷ a) (y ∷ b) = eqb x y && are_same a b
+are_same _ _ = false
+
+same : (a b : List ℕ) → are_same a b ≡ true → a ≡ b
+same [] [] _ = refl
+same (x ∷ a) (y ∷ b) is =
+    let first : x ≡ y = grind_qf only is in
+    let rest : are_same a b ≡ true = grind_qf only is in
+    ap (◌∷ a) first ∙ ap (y ∷◌) (same a b rest)
+same [] (_ ∷ _) is = absurd (cc only is)
+same (_ ∷ _) [] is = absurd (cc only is)
+
+pub length_characters : (input count : ℕ) → length (characters input count) ≡ count
+length_characters input zero = refl
+length_characters input (suc count) =
+    length-append (characters input count) _ ∙ ap (◌+ 1) (length_characters input count) ∙ omega
+
+-- The value of a line so far, with one more character.
+abbrev pub with_bit : (input count bit : ℕ) → ℕ
+with_bit input count bit = input + bit * 2 ^ count
+
+-- What the code computes. Its shift can't lose anything in 32 bits.
+pub shifted :
+    (input count bit : ℕ) → count < 9 → input + bit * ((1 * 2 ^ count) % 2 ^ 32) ≡ with_bit input count bit
+shifted input count bit few =
+    let fits = of_all_below 9 (λ n. eqb ((1 * 2 ^ n) % 2 ^ 32) (2 ^ n)) refl count few in
+    ap (λ n. input + bit * n) ((eqb-eq-true_iff _ _).0 fits)
+
+abbrev is_right : (count bit input : ℕ) → Bool
+is_right count bit input =
+    not (ltb input (2 ^ count))
+    || (ltb (with_bit input count bit) (2 ^ suc count)
+      && are_same (characters (with_bit input count bit) (suc count))
+          (characters input count ++ [ 48 + bit ]))
+
+is_right_so : (x y z : Bool) → x ≡ true → (not x || (y && z)) ≡ true → (y ≡ true) × (z ≡ true)
+is_right_so true true true _ _ = (refl, refl)
+is_right_so true true false _ is = absurd (cc only is)
+is_right_so true false _ _ is = absurd (cc only is)
+is_right_so false _ _ is _ = absurd (cc only is)
+
+pub next_character :
+    (input count bit : ℕ)
+    → count < 9
+    → input < 2 ^ count
+    → bit < 2
+    → (with_bit input count bit < 2 ^ suc count)
+      × (characters (with_bit input count bit) (suc count) ≡ characters input count ++ [ 48 + bit ])
+next_character input count bit few small b =
+    let power = of_all_below 9 (λ i. leb (2 ^ i) 256) refl count few in
+    let bound : input < 256 = omega (small, (leb-eq-true_iff _ _).0 power) in
+    let counts = of_all_below 9 (λ i. all_below 2 (λ j. all_below 256 (λ k. is_right i j k))) refl count few in
+    let bits = of_all_below 2 (λ j. all_below 256 (λ k. is_right count j k)) counts bit b in
+    let right = of_all_below 256 (λ k. is_right count bit k) bits input bound in
+    let both = is_right_so _ _ _ ((ltb-eq-true_iff _ _).1 small) right in
+    ((ltb-eq-true_iff _ _).0 both.0, same _ _ both.1)
+
+-- A line that's complete is one more input.
+pub next_line :
+    (inputs : List ℕ) (input : ℕ) (left : List ℕ)
+    → text_of inputs ++ (characters input 9 ++ (10 ∷ left)) ≡ text_of (input ∷ inputs) ++ left
+next_line inputs input left =
+    ap (text_of inputs ++◌) (sym (append_assoc (characters input 9) [ 10 ] left))
+    ∙ sym (append_assoc (text_of inputs) (characters input 9 ++ [ 10 ]) left)
+
+all_apart : (inputs : List ℕ) → AllApart (history start inputs)
+all_apart [] = (lamps_apart start, tt)
+all_apart (input ∷ earlier) = (lamps_apart (after start (input ∷ earlier)), all_apart earlier)
+
+pub answering :
+    {calls : List Exchange} (inputs rest unwritten : List ℕ)
+    → Answers calls inputs rest unwritten
+    → length rest ≤ 4105
+    → length unwritten ≤ 13
+    → Answering calls
+answering inputs rest unwritten answers little soon = record {
+  inputs = inputs;
+  rest = rest;
+  unwritten = unwritten;
+  answers = answers;
+  reads_little = little;
+  writes_soon = soon;
+  no_conflicts = all_apart inputs;
+  no_shortcuts = no_shortcuts inputs;
+}

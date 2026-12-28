@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "signal",
+    # A second try with fewer optimizations would give a different program.
+    fallback = False,
+    deps = [
+        "//controller",
+        "@rattle//library/std",
+    ],
+)

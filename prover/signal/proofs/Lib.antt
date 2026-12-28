@@ -1,0 +1,134 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- This file was changed. It started as `rattle/tests/programs/cat/proofs/Lib.antt`.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Events
+mod Guarantee
+pub mod Lines
+mod OneReading
+pub mod Steps
+
+from Prim.Native.Nat use ◌-◌
+from Rattle.controller.specs use step
+pub from Rattle.core.specs.Lemmas.Auto use with_powers as default_tactic
+from Rattle.signal.crate.needs use
+    main-returns-goal, print-loop-left-preserved-goal, print-write-always-goal,
+    run-loop-buffer-init-goal, run-loop-byte-init-goal, run-loop-byte-preserved-goal,
+    run-print-requires-goal, run-print-then-byte-eq10-requires-goal, run-read-always-goal,
+    run-returns-then-size-eq0-goal
+from Rattle.signal.crate.proofs.Events use drop_shortens, length-replicate, saw_end, wrote_more
+from Rattle.signal.crate.proofs.Lines use shifted
+from Rattle.signal.crate.proofs.Steps use
+    answers_a_read, answers_a_write, begins, ends_early, is_done, owes, printed_it, reads_on, takes_character
+from Rattle.signal.specs use Behind, HasPrinted, Owes, Reading, lamps, line
+from Rattle.std.specs.Lemmas.Claims use only_own
+from RattleGenerated.Prelude use Ok
+from RattleStatements.Proofs.OwnCalls use own_steps
+from native.List use drop, length, take
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, subst⁻¹, ◌∙◌, ◌≡◌
+
+-- ---- `print`
+
+pub print-write-always {𝓁} : print-write-always-goal {𝓁}
+print-write-always known =
+    let it = known.requires.io in
+    own_steps λ _ call.
+      answers_a_write (known.loop-left.invariant.0 it.0 it.1 it.2) it.3 known.loop-left.invariant.1 call
+
+pub print-loop-left-preserved {𝓁} : print-loop-left-preserved-goal {𝓁}
+print-loop-left-preserved known =
+    let written = known.in-Ok.field-0 in
+    let left = known.loop-left.left.now in
+    let same : drop written left ≡ known.split_at-left.result.1.now = cc in
+    (λ inputs rest behind.
+        subst (Behind known.write.io inputs rest) same
+          (wrote_more written known.write.ensures.io known.in-Ok.is
+            (known.loop-left.invariant.0 inputs rest behind)),
+      omega only (drop_shortens written left, ap length same, known.loop-left.invariant.1))
+
+-- ---- `run`
+
+pub run-print-requires {𝓁} : run-print-requires-goal {𝓁}
+run-print-requires known = record {
+  plain = tt;
+  io = subst⁻¹ (λ s. Owes known.io.old (lamps s)) known.start-state.ensures.value ([], [], known.requires.io, omega);
+}
+
+pub run-loop-buffer-init {𝓁} : run-loop-buffer-init-goal {𝓁}
+run-loop-buffer-init known =
+    (begins known.start-state.ensures.value known.requires.io
+        (rw known.in_ok-print.is at known.print.ensures.io),
+      length-replicate 4096 0)
+
+pub run-read-always {𝓁} : run-read-always-goal {𝓁}
+run-read-always known =
+    own_steps λ _ call. answers_a_read known.loop-buffer.invariant.0 known.loop-buffer.invariant.1 call
+
+pub run-returns-then-size-eq0 {𝓁} : run-returns-then-size-eq0-goal {𝓁}
+run-returns-then-size-eq0 known =
+    let buffer = known.borrow-read.new in
+    let whole = known.read.ensures.plain.same_length ∙ known.loop-buffer.invariant.1 in
+    let nothing = known.in-Ok.is ∙ ap Ok known.if-size-eq0.is in
+    let ended = saw_end buffer known.read.ensures.io nothing in
+    let it = reads_on buffer 0 known.loop-buffer.invariant.0 known.read.ensures.io nothing whole in
+    elim known.if-count-eq0.branch [
+      | inl way ↦ record {
+          plain = tt;
+          io = rw way.value-is (inl (refl, is_done (rw way.if-count-eq0.is at it) ended));
+        }
+      | inr way ↦ record {
+          plain = tt;
+          io = rw way.value-is (inr (inr (refl, ends_early it ended (omega only way.if-count-eq0.is))));
+        }
+    ]
+
+pub run-loop-byte-init {𝓁} : run-loop-byte-init-goal {𝓁}
+run-loop-byte-init known =
+    let buffer = known.borrow-read.new in
+    let size = known.in-Ok.field-0 in
+    let whole = known.read.ensures.plain.same_length ∙ known.loop-buffer.invariant.1 in
+    let same : take size buffer ≡ known.into_iter.result = grind in
+    subst (Reading _ _ _ _) same
+      (reads_on buffer size known.loop-buffer.invariant.0 known.read.ensures.io known.in-Ok.is whole)
+
+pub run-print-then-byte-eq10-requires {𝓁} : run-print-then-byte-eq10-requires-goal {𝓁}
+run-print-then-byte-eq10-requires known =
+    let next : known.loop-byte.byte-iterator ≡ 10 ∷ known.borrow-next.new = grind in
+    let it = rw next at (rw known.if-count-eq9.is at known.loop-byte.invariant) in
+    record { plain = tt; io = subst⁻¹ (λ s. Owes known.loop-byte.io (lamps s)) known.step-state.ensures.value (owes it) }
+
+pub run-loop-byte-preserved {𝓁} : run-loop-byte-preserved-goal {𝓁}
+run-loop-byte-preserved known =
+    let byte = known.in-Some.field-0.now in
+    let next : known.loop-byte.byte-iterator ≡ byte ∷ known.borrow-next.new = grind in
+    let it = rw next at known.loop-byte.invariant in
+    elim known.after-if-count-lt9.branch [
+      | inl way ↦
+          let is_digit : (byte ≡ 48) ⊎ (byte ≡ 49) = elim way.after-if-byte-eq48.branch [
+            | inl zero ↦ inl zero.if-byte-eq48.is
+            | inr one ↦ inr one.if-byte-eq49.is
+          ] in
+          let few = way.if-count-lt9.is in
+          let value = way.input-is ∙ way.input.is ∙ shifted known.loop-byte.input _ (byte - 48) few in
+          rw way.io-is (rw way.state-is (rw value (rw (way.count-is ∙ way.count.is)
+            (takes_character it few is_digit))))
+      | inr way ↦
+          let state = way.step-state.ensures.value in
+          let ends_line = rw way.if-byte-eq10.is at (rw way.if-count-eq9.is at it) in
+          let has_printed = rw state at (rw way.in_ok-print-2.is at way.print-then-byte-eq10.ensures.io) in
+          rw way.io-is (rw (way.state-is ∙ state) (rw way.input-is (rw way.count-is
+            (printed_it ends_line has_printed))))
+    ]
+
+-- ---- `main`
+
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+main-returns known _ ends = rw (only_own ends) (elim known.match-run.branch [
+    | inl way ↦ record { plain = tt; io = rw way.value-is (rw way.in-Ok.is at known.run.ensures.io) }
+    | inr way ↦ record { plain = tt; io = rw way.value-is (rw way.in-Err.is at known.run.ensures.io) }
+  ])

@@ -1,0 +1,162 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- This file was changed. It started as `rattle/tests/programs/cat/proofs/Events.antt`.
+
+-- What one more read or write does to the calls so far.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌≤◌
+from Rattle.signal.specs use Answers, Behind, HasFailed, SawEnd, has_succeeded, is_expected
+from Rattle.std.specs.System.Io use
+    Exchange, Reads, StartsWith, Writes, bytes_in, bytes_out, bytes_read, count_of, decode, is_transfer
+from Rattle.std.specs.Lemmas.Io use
+    all_and_one_more, append_assoc, append_nothing, count_is, is_a_read, is_a_write, or_true,
+    read_adds_input, read_adds_no_output, take-drop, write_adds_no_input, write_adds_output
+from Rattle.std.types use io-Errno
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from RattleLanguage.Options use all
+from native.List use drop, length, replicate, take
+from std.Bool use true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub as_error : ℕ → Result ℕ io-Errno
+as_error error = Err (record { field-0 = error })
+
+pub take_shortens : (count : ℕ) (bytes : List ℕ) → length (take count bytes) ≤ length bytes
+take_shortens zero _ = omega
+take_shortens (suc _) [] = omega
+take_shortens (suc count) (_ ∷ rest) = omega (take_shortens count rest)
+
+pub empty_if_no_length : (bytes : List ℕ) → length bytes ≡ 0 → bytes ≡ []
+empty_if_no_length [] _ = refl
+empty_if_no_length (_ ∷ _) empty = absurd omega
+
+pub length-replicate : (count byte : ℕ) → length (replicate count byte) ≡ count
+unfolding replicate
+length-replicate zero _ = refl
+length-replicate (suc count) byte = ap suc (length-replicate count byte)
+
+pub drop_shortens : (count : ℕ) (bytes : List ℕ) → length (drop count bytes) ≤ length bytes
+drop_shortens zero _ = omega
+drop_shortens (suc _) [] = omega
+drop_shortens (suc count) (_ ∷ rest) = omega (drop_shortens count rest)
+
+-- What a call's result says of the kernel's answer.
+is_count : (answer : ℤ) (count : ℕ) → Ok count ≡ decode Ok as_error answer → answer ≡ pos count
+is_count (pos n) count is = let same : count ≡ n = cc only is in ap pos (sym same)
+is_count (negsuc _) count is = absurd (cc only is)
+
+is_error :
+    (answer : ℤ) (error : io-Errno)
+    → Err error ≡ decode Ok as_error answer
+    → (number : ℕ) × (answer ≡ negsuc number)
+is_error (pos _) error is = absurd (cc only is)
+is_error (negsuc number) error is = (number, refl)
+
+mod _ {io after : List Exchange} where
+  still_expected : (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → is_expected call ≡ true
+      → all is_expected after ≡ all is_expected io
+  still_expected call is_next expected =
+      ap (all is_expected) (sym is_next) ∙ all_and_one_more is_expected io call expected
+
+  still_succeeding : {count : ℕ} (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → call.result ≡ pos count
+      → all has_succeeded after ≡ all has_succeeded io
+  still_succeeding call is_next answered =
+      ap (all has_succeeded) (sym is_next)
+      ∙ all_and_one_more has_succeeded io call
+          λ i. has_succeeded (record call { result = answered i })
+
+  pub read_expected : {size : ℕ} (it : Reads 0 size io after) → is_expected it.call ≡ true
+  read_expected it = ap (◌|| is_transfer "write" 1 it.call) (is_a_read it)
+
+  pub write_expected :
+      {bytes : List ℕ} (it : Writes 1 bytes io after) → is_expected it.call ≡ true
+  write_expected it = ap (is_transfer "read" 0 it.call ||◌) (is_a_write it) ∙ or_true _
+
+  mod _ {inputs rest : List ℕ} where
+    pub after_read : {size : ℕ} (it : Reads 0 size io after)
+        → Answers io inputs rest []
+        → Answers after inputs (rest ++ bytes_read it.call) []
+    after_read it before = record {
+      nothing_else =
+        still_expected it.call it.is_next (read_expected it) ∙ before.nothing_else;
+      in_range = before.in_range;
+      has_read =
+        read_adds_input it
+        ∙ ap (◌++ bytes_read it.call) before.has_read
+        ∙ append_assoc _ rest (bytes_read it.call);
+      has_printed =
+        ap (◌++ []) (read_adds_no_output it 1 ∙ append_nothing (bytes_out 1 io)) ∙ before.has_printed;
+    }
+
+    pub after_write : {unwritten : List ℕ} (it : Writes 1 unwritten io after)
+        → Answers io inputs rest unwritten
+        → Answers after inputs rest (drop (count_of it.call) unwritten)
+    after_write {unwritten} it before =
+        let count = count_of it.call in
+        record {
+          nothing_else =
+            still_expected it.call it.is_next (write_expected it) ∙ before.nothing_else;
+          in_range = before.in_range;
+          has_read =
+            write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io) ∙ before.has_read;
+          has_printed =
+            ap (◌++ drop count unwritten) (write_adds_output it)
+            ∙ append_assoc (bytes_out 1 io) _ _
+            ∙ ap (bytes_out 1 io ++◌) (take-drop count unwritten)
+            ∙ before.has_printed;
+        }
+
+  mod _ {result : Result ℕ io-Errno} where
+    abbrev pub HasRead : (size : ℕ) (buffer : List ℕ) → Type 0
+    HasRead size buffer =
+        (it : Reads 0 size io after) × StartsWith buffer it.call
+        × (result ≡ decode Ok as_error it.call.result)
+
+    abbrev pub HasWritten : (bytes : List ℕ) → Type 0
+    HasWritten bytes = (it : Writes 1 bytes io after) × (result ≡ decode Ok as_error it.call.result)
+
+    pub read_more : {inputs rest : List ℕ} {size : ℕ} (buffer : List ℕ) (count : ℕ)
+        → HasRead size buffer
+        → result ≡ Ok count
+        → Behind io inputs rest []
+        → Behind after inputs (rest ++ take count buffer) []
+    read_more {inputs} {rest} buffer count (it, starts, is) ok before =
+        let answered = is_count it.call.result count (sym ok ∙ is) in
+        let same : bytes_read it.call ≡ take count buffer =
+          sym starts ∙ ap (λ n. take n buffer) (count_is it.call count answered) in
+        (subst (λ bytes. Answers after inputs (rest ++ bytes) []) same (after_read it before.0),
+          still_succeeding it.call it.is_next answered ∙ before.1)
+
+    pub saw_end : {size : ℕ} (buffer : List ℕ)
+        → HasRead size buffer
+        → result ≡ Ok 0
+        → SawEnd after
+    saw_end _ (it, _, is) ok =
+        (io, it.call, it.is_next, (is_a_read it, is_count it.call.result 0 (sym ok ∙ is)))
+
+    pub wrote_more : {inputs rest unwritten : List ℕ} (count : ℕ)
+        → HasWritten unwritten
+        → result ≡ Ok count
+        → Behind io inputs rest unwritten
+        → Behind after inputs rest (drop count unwritten)
+    wrote_more {inputs} {rest} {unwritten} count (it, is) ok before =
+        let answered = is_count it.call.result count (sym ok ∙ is) in
+        (subst (λ n. Answers after inputs rest (drop n unwritten)) (count_is it.call count answered)
+            (after_write it before.0),
+          still_succeeding it.call it.is_next answered ∙ before.1)
+
+    pub has_failed : (call : Exchange) (error : io-Errno)
+        → io ++ [ call ] ≡ after
+        → is_expected call ≡ true
+        → result ≡ decode Ok as_error call.result
+        → result ≡ Err error
+        → HasFailed after
+    has_failed call error is_next expected is failed =
+        let answered = is_error call.result error (sym failed ∙ is) in
+        (io, call, is_next, (expected, answered.0, answered.1))

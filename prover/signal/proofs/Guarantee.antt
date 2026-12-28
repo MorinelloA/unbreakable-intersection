@@ -1,0 +1,25 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- This file was changed. It started as `rattle/tests/programs/cat/proofs/Guarantee.antt`.
+
+-- What the build's verdict claims of the program. This fails if `main` loses a mark or a clause.
+from RattleGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+use Rattle.signal.specs as specs
+from Rattle.signal.contracts use main-guarantee
+from Rattle.std.specs.Lemmas.Claims use AlwaysOfCalls, EndsOfCalls
+from RattleGenerated.Logic.Special use Both
+from std.Bool use false, true
+from std.Option use none
+from std.Path use refl, ◌≡◌
+
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. record {
+  always = AlwaysOfCalls specs.Answering;
+  ensures = EndsOfCalls specs.Answering λ status calls. Both {𝓁, _, _} (Unit {0}) (specs.Exits status calls);
+  may_panic = false;
+  total = none;
+  detaches = true;
+  limit = none;
+}
+its_claim = refl

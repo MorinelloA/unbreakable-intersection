@@ -1,0 +1,68 @@
+-- A text stands for only one list of inputs. So where the contract says that there are inputs with the text
+-- that was read, it never has a choice.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from Rattle.signal.crate.proofs.Lines use length_characters
+from Rattle.signal.specs use characters, is_input, text_of
+from RattleLanguage.Options use all
+from native.Bool use all_below, eqb, eqb-eq-true_iff, ltb-eq-true_iff, of_all_below
+from native.List use length, length-append
+from std.Bool use Bool, false, true, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev line_of : (input : ℕ) → List ℕ
+line_of input = characters input 9 ++ [ 10 ]
+
+length_line : (input : ℕ) → length (line_of input) ≡ 10
+length_line input = length-append (characters input 9) [ 10 ] ∙ ap (◌+ 1) (length_characters input 9)
+
+pub length_text : (inputs : List ℕ) → length (text_of inputs) ≡ 10 * length inputs
+length_text [] = refl
+length_text (input ∷ earlier) =
+    omega only (length-append (text_of earlier) (line_of input), length_line input, length_text earlier)
+
+-- A line's first character is the lowest bit.
+abbrev value : (characters : List ℕ) → ℕ
+value [] = 0
+value (character ∷ rest) = (character - 48) + 2 * value rest
+
+value_of_line : (input : ℕ) → is_input input ≡ true → value (line_of input) ≡ input
+value_of_line input small =
+    (eqb-eq-true_iff _ _).0
+      (of_all_below 512 (λ i. eqb (value (line_of i)) i) refl input ((ltb-eq-true_iff _ _).0 small))
+
+same_ends :
+    (p q s t : List ℕ) → length s ≡ length t → p ++ s ≡ q ++ t → (p ≡ q) × (s ≡ t)
+same_ends [] [] _ _ _ is = (refl, is)
+same_ends (x ∷ p) (y ∷ q) s t long is =
+    let first : x ≡ y = cc only is in
+    let others : p ++ s ≡ q ++ t = cc only is in
+    let rest = same_ends p q s t long others in
+    (ap (◌∷ p) first ∙ ap (y ∷◌) rest.0, rest.1)
+same_ends [] (y ∷ q) s t long is = absurd (omega only (ap length is, length-append q t, long))
+same_ends (x ∷ p) [] s t long is = absurd (omega only (ap length is, length-append p s, long))
+
+both : (x y : Bool) → (x && y) ≡ true → (x ≡ true) × (y ≡ true)
+both true true _ = (refl, refl)
+both true false is = absurd (cc only is)
+both false _ is = absurd (cc only is)
+
+pub one_reading :
+    (a b : List ℕ)
+    → all is_input a ≡ true
+    → all is_input b ≡ true
+    → text_of a ≡ text_of b
+    → a ≡ b
+one_reading [] [] _ _ _ = refl
+one_reading (x ∷ a) (y ∷ b) small_a small_b is =
+    let of_a = both (is_input x) _ small_a in
+    let of_b = both (is_input y) _ small_b in
+    let ends =
+      same_ends (text_of a) (text_of b) (line_of x) (line_of y) (length_line x ∙ sym (length_line y)) is in
+    let first : x ≡ y = sym (value_of_line x of_a.0) ∙ ap value ends.1 ∙ value_of_line y of_b.0 in
+    ap (◌∷ a) first ∙ ap (y ∷◌) (one_reading a b of_a.1 of_b.1 ends.0)
+one_reading [] (y ∷ b) _ _ is =
+    absurd (omega only (ap length is, length_text (y ∷ b)))
+one_reading (x ∷ a) [] _ _ is =
+    absurd (omega only (ap length is, length_text (x ∷ a)))

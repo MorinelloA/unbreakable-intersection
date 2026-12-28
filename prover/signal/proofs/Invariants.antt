@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from Rattle.signal.crate.given use print-given, run-given
+from Rattle.signal.specs use Behind, Reading, lamps, line
+from native.List use length
+from std.List use List, []
+from std.Path use ◌≡◌
+
+abbrev pub run {𝓁} : run-given {𝓁, _}
+run = record {
+  loop-buffer = λ now.
+    Reading now.io.now now.state now.input now.count [] × (length now.buffer ≡ 4096);
+  loop-byte = λ now. Reading now.io.now now.state now.input now.count now.byte-iterator;
+}
+
+-- Whatever it still had to answer before, now it's `left`.
+abbrev pub print {𝓁} : print-given {𝓁, _}
+print = record {
+  loop-left = λ now.
+    ((inputs rest : List ℕ)
+      → Behind now.io.old inputs rest (line (lamps now.args.state))
+      → Behind now.io.now inputs rest now.left.now)
+    × (length now.left.now ≤ 13);
+}

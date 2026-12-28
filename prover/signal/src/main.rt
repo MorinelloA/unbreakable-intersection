@@ -1,0 +1,114 @@
+//! Runs the proved controller on its input, one line for each tick.
+//!
+//! It prints the lights at `start`. Then it reads a line, prints the lights after that tick, and so on. A line
+//! that it reads is nine characters, each 0 or 1: the requests for N/S left, N/S straight, E/W left, E/W
+//! straight and Walk, and the sirens on N, E, S and W. A line that it prints is twelve letters, each R, Y or G.
+//!
+//! It exits with 0 at the end of the input, with 1 if it can't read or write, and with 2 at a malformed line.
+
+#![targets("x86_64-linux")]
+#![never_panics]
+
+use std::io;
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+const FAILED: u8 = 1;
+const MALFORMED: u8 = 2;
+
+fn main() -> u8
+    always io { specs.Own specs.Answering io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match run() {
+        Ok(()) => 0,
+        Err(status) => status,
+    }
+}
+
+fn run() -> Result<(), u8>
+    requires io { specs.Behind io.old [] [] (specs.line specs.first) }
+    always io { specs.Own specs.Answering io.log }
+    ensures io { elim result [ Ok _ ↦ specs.Exits 0 io.new | Err status ↦ specs.Exits status io.new ] }
+{
+    let mut state = controller::start();
+    print(state)?;
+    // The line that is being read: the value of its characters so far, and how many they are.
+    let (mut input, mut count) = (0, 0u32);
+    let mut buffer = [0; 4096];
+    loop {
+        let size = match io::read(INPUT, &mut buffer) {
+            Ok(size) => size,
+            Err(_) => return Err(FAILED),
+        };
+        if size == 0 {
+            return if count == 0 { Ok(()) } else { Err(MALFORMED) };
+        }
+        for &byte in buffer.split_at(size).0 {
+            if count < 9 && (byte == b'0' || byte == b'1') {
+                input += (byte - b'0') as u32 * (1 << count);
+                count += 1;
+            } else if count == 9 && byte == b'\n' {
+                state = controller::step(state, input);
+                print(state)?;
+                input = 0;
+                count = 0;
+            } else {
+                return Err(MALFORMED);
+            }
+        }
+    }
+}
+
+/// Prints a line with the lights of a state. A write may take only some of the bytes.
+fn print(state: u32) -> Result<(), u8>
+    requires io { specs.Owes io.old (specs.lamps state) }
+    always io { specs.Own specs.Answering io.log }
+    ensures io {
+        elim result [
+            Ok _ ↦ specs.HasPrinted io.old io.new (specs.lamps state)
+            | Err status ↦ (status ≡ 1) × specs.HasFailed io.new
+        ]
+    }
+{
+    let line = letters(controller::lamps(state));
+    let mut left: &[u8] = &line;
+    while left.len() > 0 {
+        match io::write(OUTPUT, left) {
+            Ok(written) => left = left.split_at(written).1,
+            Err(_) => return Err(FAILED),
+        }
+    }
+    Ok(())
+}
+
+fn letters(lamps: u32) -> [u8; 13]
+    ensures { result ≡ specs.line lamps }
+{
+    [
+        letter(lamps % 4),
+        letter(lamps / 4 % 4),
+        letter(lamps / 16 % 4),
+        letter(lamps / 64 % 4),
+        letter(lamps / 256 % 4),
+        letter(lamps / 1024 % 4),
+        letter(lamps / 4096 % 4),
+        letter(lamps / 16384 % 4),
+        letter(lamps / 65536 % 4),
+        letter(lamps / 262144 % 4),
+        letter(lamps / 1048576 % 4),
+        letter(lamps / 4194304 % 4),
+        b'\n',
+    ]
+}
+
+fn letter(color: u32) -> u8
+    ensures { result ≡ specs.letter color }
+{
+    match color {
+        0 => b'R',
+        1 => b'Y',
+        _ => b'G',
+    }
+}

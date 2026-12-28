@@ -1,0 +1,168 @@
+-- What each step of the program does to what it has read and answered.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs use after, history, lamps, start, step
+from Rattle.signal.crate.proofs.Events use HasRead, HasWritten, after_read, after_write, drop_shortens, read_more, take_shortens
+from Rattle.signal.crate.proofs.Lines use answering, length_characters, next_character, next_line, with_bit
+from Rattle.signal.specs use
+    Answering, Behind, HasPrinted, IsDone, IsMalformed, Owes, Reading, SawEnd, characters, first, is_input, line
+from Rattle.std.specs.Lemmas.Io use append_assoc, append_nothing
+from Rattle.std.specs.System.Io use Exchange, Reads, Writes, bytes_out, bytes_read, count_of
+from Rattle.std.types use io-Errno
+from RattleGenerated.Prelude use Ok, Result
+from RattleLanguage.Options use all
+from native.Bool use ltb-eq-true_iff
+from native.List use drop, length, length-append, take
+from std.Bool use ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+pub begins :
+    {io next : List Exchange} {state : ℕ}
+    → state ≡ start
+    → Behind io [] [] (line first)
+    → HasPrinted io next (lamps state)
+    → Reading next state 0 0 []
+begins {io} is behind has_printed = record {
+  inputs = [];
+  behind = has_printed [] [] (subst⁻¹ (λ s. Behind io [] [] (line (lamps s))) is behind);
+  in_step = is;
+  count_fits = omega;
+  input_fits = omega;
+  few = omega;
+}
+
+-- It has read more, and nothing was left.
+pub reads_on :
+    {io next : List Exchange} {state input count size : ℕ} {result : Result ℕ io-Errno}
+    → (buffer : List ℕ) (taken : ℕ)
+    → Reading io state input count []
+    → HasRead {io = io} {after = next} {result = result} size buffer
+    → result ≡ Ok taken
+    → length buffer ≡ 4096
+    → Reading next state input count (take taken buffer)
+reads_on {io} {next} {state} {input} {count} buffer taken it read ok whole = record {
+  inputs = it.inputs;
+  behind =
+    subst (λ rest. Behind next it.inputs rest [])
+      (append_assoc (characters input count) [] (take taken buffer))
+      (read_more buffer taken read ok it.behind);
+  in_step = it.in_step;
+  count_fits = it.count_fits;
+  input_fits = it.input_fits;
+  few = omega only (take_shortens taken buffer, whole);
+}
+
+-- The next character is a 0 or a 1.
+pub takes_character :
+    {io : List Exchange} {state input count byte : ℕ} {left : List ℕ}
+    → Reading io state input count (byte ∷ left)
+    → count < 9
+    → (byte ≡ 48) ⊎ (byte ≡ 49)
+    → Reading io state (with_bit input count (byte - 48)) (count + 1) left
+takes_character {io} {state} {input} {count} {byte} {left} it few is_bit =
+    let small : byte - 48 < 2 = elim is_bit [ inl is ↦ omega only is | inr is ↦ omega only is ] in
+    let whole : 48 + (byte - 48) ≡ byte = elim is_bit [ inl is ↦ omega only is | inr is ↦ omega only is ] in
+    let step = next_character input count (byte - 48) few it.input_fits small in
+    let next : suc count ≡ count + 1 = omega in
+    let moves : characters input count ++ (byte ∷ left)
+        ≡ characters (with_bit input count (byte - 48)) (count + 1) ++ left =
+      sym (append_assoc (characters input count) [ byte ] left)
+      ∙ ap (λ b. (characters input count ++ [ b ]) ++ left) (sym whole)
+      ∙ ap (◌++ left) (sym step.1)
+      ∙ ap (λ n. characters (with_bit input count (byte - 48)) n ++ left) next in
+    record {
+      inputs = it.inputs;
+      behind = subst (λ rest. Behind io it.inputs rest []) moves it.behind;
+      in_step = it.in_step;
+      count_fits = omega only few;
+      input_fits = subst (λ n. with_bit input count (byte - 48) < 2 ^ n) next step.0;
+      few = omega only it.few;
+    }
+
+-- A line is complete, so the next one is to be printed.
+owes_line :
+    {io : List Exchange} {inputs left : List ℕ} {input : ℕ}
+    → Behind io inputs (characters input 9 ++ (10 ∷ left)) []
+    → input < 2 ^ 9
+    → Behind io (input ∷ inputs) left (line (lamps (after start (input ∷ inputs))))
+owes_line {io} {inputs} {left} {input} (answers, succeeded) small =
+    (record {
+        nothing_else = answers.nothing_else;
+        in_range = ap (◌&& all is_input inputs) ((ltb-eq-true_iff _ _).1 small) ∙ answers.in_range;
+        has_read = answers.has_read ∙ next_line inputs input left;
+        has_printed =
+          ap (◌++ line (lamps (after start (input ∷ inputs))))
+            (sym (append_nothing (bytes_out 1 io)) ∙ answers.has_printed);
+      },
+      succeeded)
+
+pub owes :
+    {io : List Exchange} {state input : ℕ} {left : List ℕ}
+    → Reading io state input 9 (10 ∷ left)
+    → Owes io (lamps (step state input))
+owes {io} {state} {input} {left} it =
+    (input ∷ it.inputs, left,
+      subst (λ s. Behind io (input ∷ it.inputs) left (line (lamps (step s input)))) (sym it.in_step)
+        (owes_line it.behind it.input_fits),
+      omega only it.few)
+
+pub printed_it :
+    {io next : List Exchange} {state input : ℕ} {left : List ℕ}
+    → Reading io state input 9 (10 ∷ left)
+    → HasPrinted io next (lamps (step state input))
+    → Reading next (step state input) 0 0 left
+printed_it {io} {next} {state} {input} {left} it has_printed = record {
+  inputs = input ∷ it.inputs;
+  behind =
+    has_printed (input ∷ it.inputs) left
+      (subst (λ s. Behind io (input ∷ it.inputs) left (line (lamps (step s input)))) (sym it.in_step)
+        (owes_line it.behind it.input_fits));
+  in_step = ap (λ s. step s input) it.in_step;
+  count_fits = omega;
+  input_fits = omega;
+  few = omega only it.few;
+}
+
+-- The input ended between two lines, or within one.
+pub is_done :
+    {io : List Exchange} {state input : ℕ} → Reading io state input 0 [] → SawEnd io → IsDone io
+is_done it ended = (ended, (it.inputs, it.behind))
+
+pub ends_early :
+    {io : List Exchange} {state input count : ℕ}
+    → Reading io state input count []
+    → SawEnd io
+    → 0 < count
+    → IsMalformed io
+ends_early {input} {count} it ended some =
+    (it.inputs, [], input, count, it.behind, it.count_fits, inr (ended, refl, some))
+
+-- ---- Right after each call
+
+pub answers_a_read :
+    {io after : List Exchange} {state input count size : ℕ}
+    → Reading io state input count []
+    → size ≡ 4096
+    → Reads 0 size io after
+    → Answering after
+answers_a_read {input} {count} it whole call =
+    let bytes = bytes_read call.call in
+    let long = length-append (characters input count ++ []) bytes in
+    let start = length-append (characters input count) [] in
+    answering it.inputs ((characters input count ++ []) ++ bytes) [] (after_read call it.behind.0)
+      (omega only (long, start, length_characters input count, it.count_fits, call.has_bytes, call.at_most, whole))
+      omega
+
+pub answers_a_write :
+    {io after : List Exchange} {inputs rest left : List ℕ}
+    → Behind io inputs rest left
+    → length rest ≤ 4105
+    → length left ≤ 13
+    → Writes 1 left io after
+    → Answering after
+answers_a_write {inputs} {rest} {left} behind few short call =
+    let count = count_of call.call in
+    answering inputs rest (drop count left) (after_write call behind.0) few
+      (omega only (drop_shortens count left, short))

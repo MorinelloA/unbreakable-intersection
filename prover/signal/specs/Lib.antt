@@ -1,0 +1,146 @@
+-- Copyright 2026 Anthropic PBC
+-- SPDX-License-Identifier: Apache-2.0
+-- This file was changed. It started as the specification of `rattle/tests/programs/cat`.
+
+-- What `signal` claims of its system calls.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs use NoConflicts, NoShortcuts, after, color, history, start
+pub from Rattle.controller.specs use lamps
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Exchange, bytes_in, bytes_out, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.Bool use eqb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Text is a list of bytes. The characters 0 and 1 are 48 and 49, R, Y and G are 82, 89 and 71, and 10 ends a
+-- line. In a list of ticks the latest is the first, but text is in the order that it's read or printed in.
+
+-- The start of an input's line. Each character is a bit of the input, from the lowest on.
+abbrev pub characters : (input count : ℕ) → List ℕ
+characters input zero = []
+characters input (suc count) = characters input count ++ [ 48 + input / 2 ^ count % 2 ]
+
+-- The lines for a list of inputs. Each is nine characters.
+abbrev pub text_of : (inputs : List ℕ) → List ℕ
+text_of [] = []
+text_of (input ∷ earlier) = text_of earlier ++ (characters input 9 ++ [ 10 ])
+
+abbrev pub letter : (color : ℕ) → ℕ
+letter color = cond (eqb color 0) 82 (cond (eqb color 1) 89 71)
+
+abbrev pub letters : (lamps count : ℕ) → List ℕ
+letters lamps zero = []
+letters lamps (suc count) = letters lamps count ++ [ letter (color lamps count) ]
+
+-- The line for what the lights show on one tick, a letter for each of the twelve.
+abbrev pub line : (lamps : ℕ) → List ℕ
+line lamps = letters lamps 12 ++ [ 10 ]
+
+abbrev pub lines : (shown : List ℕ) → List ℕ
+lines [] = []
+lines (lamps ∷ earlier) = lines earlier ++ line lamps
+
+-- Nine bits, so that a line stands for one input only.
+abbrev pub is_input : (number : ℕ) → Bool
+is_input number = ltb number 512
+
+-- A read of its input, or a write of its output.
+abbrev pub is_expected : Exchange → Bool
+is_expected call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+-- It has read the lines of `inputs` and then `rest`. It has printed what the controller shows at the start and
+-- after each of those inputs, but for `unwritten`. And it has done nothing else.
+pub record Answers (calls : List Exchange) (inputs rest unwritten : List ℕ) : Type 0 where
+  pub nothing_else : all is_expected calls ≡ true
+  pub in_range : all is_input inputs ≡ true
+  pub has_read : bytes_in 0 calls ≡ text_of inputs ++ rest
+  pub has_printed : bytes_out 1 calls ++ unwritten ≡ lines (history start inputs)
+
+abbrev pub AllApart : (shown : List ℕ) → Type 0
+AllApart [] = Unit
+AllApart (lamps ∷ earlier) = NoConflicts lamps × AllApart earlier
+
+-- At any moment. It answers what it has read before it reads more, so it's never behind by more than one
+-- buffer, and by one line of its own. The lights that it prints keep rules A and B.
+pub record Answering (calls : List Exchange) : Type 0 where
+  pub inputs : List ℕ
+  pub rest : List ℕ
+  pub unwritten : List ℕ
+  pub answers : Answers calls inputs rest unwritten
+  pub reads_little : length rest ≤ 4105
+  pub writes_soon : length unwritten ≤ 13
+  pub no_conflicts : AllApart (history start inputs)
+  pub no_shortcuts : NoShortcuts (history start inputs)
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- No call has failed either. After a failure, a read can give 0 before the input's end.
+abbrev pub Behind : List Exchange → (inputs rest unwritten : List ℕ) → Type 0
+Behind calls inputs rest unwritten =
+    Answers calls inputs rest unwritten × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub HasFailed : List Exchange → Type 0
+HasFailed calls =
+    EndsWith calls λ last. (is_expected last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub SawEnd : List Exchange → Type 0
+SawEnd calls = EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0)
+
+-- The input has ended, each of its lines is an input, and all of them are answered.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = SawEnd calls × ((inputs : List ℕ) × Behind calls inputs [] [])
+
+-- Whether a byte can come next in a line, after some of its characters.
+abbrev pub fits : (count byte : ℕ) → Bool
+fits count byte = cond (eqb count 9) (eqb byte 10) (eqb byte 48 || eqb byte 49)
+
+-- After the lines of the inputs that it answered comes one that has a wrong byte, or that isn't complete when
+-- the input ends.
+abbrev pub IsMalformed : List Exchange → Type 0
+IsMalformed calls =
+    (inputs rest : List ℕ) × (input count : ℕ)
+    × Behind calls inputs (characters input count ++ rest) []
+    × (count ≤ 9)
+    × (((byte : ℕ) × (later : List ℕ) × (rest ≡ byte ∷ later) × (fits count byte ≡ false))
+      ⊎ (SawEnd calls × (rest ≡ []) × (0 < count)))
+
+abbrev pub Exits : (status : ℕ) → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × HasFailed calls)
+    ⊎ ((status ≡ 2) × IsMalformed calls)
+
+-- ---- Between the calls
+
+abbrev pub first : ℕ
+first = lamps start
+
+-- It has printed a line for each input so far but the last one, whose line is still to be written.
+abbrev pub Owes : List Exchange → (lamps : ℕ) → Type 0
+Owes calls lamps =
+    (inputs rest : List ℕ) × Behind calls inputs rest (line lamps) × (length rest ≤ 4105)
+
+abbrev pub HasPrinted : (before after : List Exchange) (lamps : ℕ) → Type 0
+HasPrinted before after lamps =
+    (inputs rest : List ℕ) → Behind before inputs rest (line lamps) → Behind after inputs rest []
+
+-- It has answered each line that it has read to its end. Of the next one it has read `count` characters, whose
+-- value is `input`, and then it has read `left`.
+pub record Reading (calls : List Exchange) (state input count : ℕ) (left : List ℕ) : Type 0 where
+  pub inputs : List ℕ
+  pub behind : Behind calls inputs (characters input count ++ left) []
+  pub in_step : state ≡ after start inputs
+  pub count_fits : count ≤ 9
+  pub input_fits : input < 2 ^ count
+  pub few : length left ≤ 4096
