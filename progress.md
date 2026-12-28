@@ -4,9 +4,9 @@ Read this first, then `plan.md`. Update it at the end of each phase.
 
 ## Now
 
-**Phase 7: the page.** The proofs were reviewed on December 28, 2026.
+**The last checkpoint: review the page and the release.** Everything is built and checked, and nothing is published. `docs/runbook.md` has what comes next, in order: push, publish, turn on "Verify it yourself", deploy, check the live page.
 
-The twin got a narrower bug in that review, because the ordinary tests caught its first one. `docs/twin.md` has the story.
+The proofs were reviewed on December 28, 2026. The twin got a narrower bug in that review, because the ordinary tests caught its first one. `docs/twin.md` has the story.
 
 ## Phases
 
@@ -20,10 +20,10 @@ The twin got a narrower bug in that review, because the ordinary tests caught it
 | 5. Prove A, B, C, then D                | Done, December 27, 2026 |
 | 6. `signal`, the download               | Done, December 27, 2026 |
 | Checkpoint: review the proofs           | Done, December 28, 2026 |
-| 7. The page                             | In progress             |
-| 8. Check the page                       |                         |
-| 9. The release folder                   |                         |
-| Checkpoint: review the page and release |                         |
+| 7. The page                             | Done, December 28, 2026 |
+| 8. Check the page                       | Done, December 28, 2026 |
+| 9. The release folder                   | Done, December 28, 2026 |
+| Checkpoint: review the page and release | Next                    |
 
 ## What's proved
 
@@ -53,9 +53,11 @@ Each was worked out on paper first. The JavaScript model confirmed it by trying 
 
 ## Evidence
 
-| Folder                   | What it holds                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `evidence/toolchain/`    | The first proof, the first refusal, and two identical builds                                   |
-| `evidence/planted-bugs/` | What Rattle said about each of the 12 planted bugs                                             |
-| `evidence/verify/`       | The download's one command, on a good copy and on eight bad ones, and how much memory it needs |
-| `evidence/proved.json`   | Checksums of the proved source, its answers to every case, `signal`                            |
+| Folder                   | What it holds                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `evidence/toolchain/`    | The first proof, the first refusal, two identical builds, and the image's copy of Rattle compared with the official one |
+| `evidence/planted-bugs/` | What Rattle said about each of the 12 planted bugs                                                                      |
+| `evidence/verify/`       | The download's one command, on a good copy and on eight bad ones, and how much memory it needs                          |
+| `evidence/proved.json`   | Checksums of the proved source, its answers to every case, `signal`                                                     |
+| `evidence/soak.json`     | 24 simulated hours of random abuse on each controller                                                                   |
+| `evidence/release/`      | The packed download, tried in PowerShell and in Ubuntu by following its README                                          |
