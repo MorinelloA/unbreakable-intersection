@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Controller } from "../../model/controller.mjs";
 import { everyCase } from "../../site/core/every-case.mjs";
-import { answersOf, sha256 } from "../support/answers.mjs";
+import { answersOf, provedAnswers, sha256 } from "../support/answers.mjs";
 import { loadNamed } from "../support/engines.mjs";
 import { finish } from "../support/finish.mjs";
 
@@ -10,11 +10,11 @@ const proved = await loadNamed("proved");
 
 describe("the proved engine", () => {
   it(
-    "answers all 6,603,264 cases as the model does",
+    "answers all 6,603,264 cases as the Linux program with every proof on does",
     () => {
       const answers = answersOf(proved);
       expect(answers.states * 512).toBe(6_603_264);
-      expect(sha256(answers.words)).toBe(sha256(answersOf(new Controller()).words));
+      expect(sha256(answers.words)).toBe(provedAnswers());
     },
     LONG,
   );

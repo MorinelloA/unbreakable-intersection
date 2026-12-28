@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { INPUTS } from "../../site/core/every-case.mjs";
+import { readJson } from "../../tools/lib/json.mjs";
 
 /** @typedef {import("../../site/core/every-case.mjs").Controller} Controller */
 
@@ -28,3 +29,13 @@ export function answersOf(controller) {
 
 /** @param {Uint32Array} words */
 export const sha256 = (words) => createHash("sha256").update(words).digest("hex");
+
+/**
+ * The checksum of what every_case answered, the Linux program that's built with every proof on.
+ * @returns {string}
+ */
+export function provedAnswers() {
+  const file = new URL("../../evidence/proved.json", import.meta.url);
+  const { answers } = /** @type {{ answers: string }} */ (readJson(file));
+  return answers;
+}

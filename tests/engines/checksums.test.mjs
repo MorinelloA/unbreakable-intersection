@@ -17,3 +17,10 @@ it("the engines were built from this source: if not, run tools/engines/build.sh"
     twin: await checksum("site/engines/twin.wasm"),
   });
 });
+
+it("every_case was built from this source: if not, run npm run prove -- --save", async () => {
+  const recorded = new URL("../../evidence/proved.json", import.meta.url);
+  expect(JSON.parse(await readFile(recorded, "utf8"))).toMatchObject({
+    controller: await checksum("prover/controller/src/lib.rt"),
+  });
+});
