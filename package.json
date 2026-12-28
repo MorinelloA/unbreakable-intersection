@@ -22,6 +22,8 @@
     "private": "node tools/checks/private-details.mjs",
     "prove": "node tools/prove.mjs",
     "prove:bugs": "node tools/prove-bugs.mjs",
+    "try:signal": "node tools/try-signal.mjs out/proved/signal",
+    "try:verify": "node tools/try-verify.mjs",
     "check": "node tools/run-together.mjs lint format:check typecheck test layers deadcode dupes markup honest private",
     "audit:deps": "npm audit --json | node tools/checks/audit-gate.mjs high",
     "licenses": "npm query \"*\" | node tools/checks/licenses.mjs",

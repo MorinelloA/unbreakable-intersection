@@ -11,15 +11,21 @@ This project is being built. [plan.md](plan.md) says what it will be, and [progr
 
 ## Where things are
 
-| Path                               | What it holds                                                         |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| [docs/rules.md](docs/rules.md)     | The signal rules, and what must hold                                  |
-| [docs/twin.md](docs/twin.md)       | The twin's one bug                                                    |
-| [docs/decisions/](docs/decisions/) | Why it's built this way                                               |
-| [docs/runbook.md](docs/runbook.md) | How to check, publish and undo                                        |
-| `site/core/`                       | The page's rules, with no page in them: lights, engine, checker, cars |
-| `tools/`                           | Scripts that check, prove and build                                   |
-| `evidence/`                        | Saved output of each check                                            |
+| Path                                                                   | What it holds                                                                                                                     |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [docs/rules.md](docs/rules.md)                                         | The signal rules, and what must hold                                                                                              |
+| [prover/controller/](prover/controller/)                               | The controller and its proofs. Start with [specs/Rules.antt](prover/controller/specs/Rules.antt), which says what must hold       |
+| [prover/signal/](prover/signal/)                                       | The download, a Linux program that runs the controller. [specs/Lib.antt](prover/signal/specs/Lib.antt) says what its proof covers |
+| `prover/every_case/`                                                   | A program that writes out the controller's answer to every case                                                                   |
+| [docs/twin.md](docs/twin.md), `twin/`                                  | The twin's one bug                                                                                                                |
+| [bugs/](bugs/), [evidence/planted-bugs/](evidence/planted-bugs/)       | Ten more bugs, and how the proof refuses each one                                                                                 |
+| `model/`                                                               | The rules again in JavaScript, to compare the controller with. Only the tests use it                                              |
+| `site/core/`                                                           | The page's rules, with no page in them: lights, engine, checker, cars                                                             |
+| `tests/`                                                               | The tests. `tests/ordinary/` is the kind that any careful developer would write                                                   |
+| `download/`                                                            | What comes with the download, such as the script that repeats its proof                                                           |
+| `tools/`                                                               | Scripts that check, prove and build                                                                                               |
+| `evidence/`                                                            | Saved output of each check                                                                                                        |
+| [docs/decisions/](docs/decisions/), [docs/runbook.md](docs/runbook.md) | Why it's built this way, and how to check, publish and undo                                                                       |
 
 ## Work on it
 
@@ -29,7 +35,11 @@ You need Node 26 and Docker.
 npm ci
 npm run check       # Lint, types, tests, the split between parts, unused and copied code
 npm run check:full  # All of that, plus known vulnerabilities, licenses, leaked secrets and security lint
+npm run prove       # Every proof, in about a minute
+npm run prove:bugs  # Plants 11 bugs one at a time. The proof has to refuse each one
 ```
+
+The proofs run in a [community-made image](https://github.com/rattle-tools/rattle-toolchain), release 0.2.0-full, with the network off. It isn't Anthropic's own. It holds Rattle at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`, and [tools/lib/proof-image.mjs](tools/lib/proof-image.mjs) pins it by digest. It needs a processor with AVX2.
 
 ## License
 

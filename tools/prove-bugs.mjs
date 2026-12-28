@@ -1,7 +1,7 @@
 // Plants each bug and checks that the proof refuses it: node tools/prove-bugs.mjs [--save]
 //
-// tools/prove/plant.sh says what's built. The outputs go to out/planted-bugs, and with --save also to
-// evidence/planted-bugs.
+// tools/prove/plant.sh says what's built, one build after another in one container: each new container writes
+// 8 GB to the disk first. The outputs go to out/planted-bugs, and with --save also to evidence/planted-bugs.
 import { cpSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
@@ -13,19 +13,11 @@ import {
 } from "./lib/planted-bugs.mjs";
 import { emptyOutput, runInProofImage } from "./lib/proof-image.mjs";
 
-// Each takes up to 6 GB of memory, and writes 9 GB of the library's proofs to the disk before its first build.
-const CONTAINERS = 2;
-
 const project = resolve(import.meta.dirname, "..");
 const output = emptyOutput("planted-bugs");
 
 const names = ["untouched", ...[...SIGNAL_BUGS, ...PLANTED_BUGS].map(({ name }) => name)];
-await Promise.all(
-  Array.from({ length: CONTAINERS }, (_, turn) => {
-    const mine = names.filter((_name, index) => index % CONTAINERS === turn);
-    return runInProofImage("tools/prove/plant.sh", mine, output);
-  }),
-);
+await runInProofImage("tools/prove/plant.sh", names, output);
 
 /** @param {string[]} path */
 function read(...path) {
