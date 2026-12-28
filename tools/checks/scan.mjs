@@ -21,12 +21,12 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
  * @param {string} name
  */
 async function fetchRules(name) {
-  const file = `${RULE_FOLDER}/${name}.yml`;
+  const file = `${RULE_FOLDER}/${name}.json`;
   const saved = statSync(file, { throwIfNoEntry: false });
   if (saved && Date.now() - saved.mtimeMs < WEEK) return file;
   const response = await fetch(`https://semgrep.dev/c/p/${name}`);
   const rules = await response.text();
-  if (!response.ok || !rules.startsWith("rules:")) {
+  if (!response.ok || !rules.startsWith('{"rules"')) {
     throw new Error(`Couldn't download the ${name} rules: HTTP ${response.status}`);
   }
   mkdirSync(RULE_FOLDER, { recursive: true });
@@ -37,8 +37,6 @@ async function fetchRules(name) {
 const listed = await run("git", ["ls-files", "-z"]);
 const files = listed.output.split("\0").filter((file) => file !== "");
 const scripts = files.filter((file) => file.endsWith(".sh"));
-// Naming the top folders keeps semgrep out of installed packages.
-const folders = [...new Set(files.map((file) => file.split("/", 1)[0] ?? file))];
 const rules = await Promise.all(RULE_SETS.map(fetchRules));
 
 /**
@@ -46,27 +44,31 @@ const rules = await Promise.all(RULE_SETS.map(fetchRules));
  * @param {string} image
  * @param {string[]} args
  */
-async function scan(name, image, args) {
-  const options = ["--rm", "--quiet", "--network", "none", "-v", `${process.cwd()}:/repo:ro`];
-  const { code, output, seconds } = await run("docker", [
-    "run",
-    ...options,
-    ...["-w", "/repo", image],
-    ...args,
-  ]);
+async function scan(name, image, args, input = "") {
+  const options = ["--rm", "-i", "--quiet", "--network", "none"];
+  const folder = ["-v", `${process.cwd()}:/repo:ro`, "-w", "/repo"];
+  const all = ["run", ...options, ...folder, image, ...args];
+  const { code, output, seconds } = await run("docker", all, { input });
   console.log(`${name}: ${code === 0 ? "ok" : "FAILED"}, ${seconds.toFixed(1)} s`);
   if (code !== 0) console.error(output.trim());
   return code === 0;
 }
 
+// Semgrep takes minutes over a folder that Docker shares with Windows, and seconds over a copy.
+const SEMGREP_ON_A_COPY = [
+  "mkdir /tmp/copy",
+  "tar -cf /tmp/copy.tar -T -",
+  "tar -xf /tmp/copy.tar -C /tmp/copy",
+  "cd /tmp/copy",
+  `semgrep scan --error --metrics=off --disable-version-check ${rules
+    .map((file) => `--config /repo/${file}`)
+    .join(" ")} .`,
+].join(" && ");
+
 const results = await Promise.all([
   scan("gitleaks", GITLEAKS, ["git", "--redact", "--no-banner", "/repo"]),
   scan("shellcheck", SHELLCHECK, scripts),
   scan("actionlint", ACTIONLINT, ["-no-color"]),
-  scan("semgrep", SEMGREP, [
-    ...["semgrep", "scan", "--error", "--metrics=off", "--disable-version-check"],
-    ...rules.flatMap((file) => ["--config", file]),
-    ...folders,
-  ]),
+  scan("semgrep", SEMGREP, ["sh", "-c", SEMGREP_ON_A_COPY], files.join("\n")),
 ]);
 process.exit(results.every(Boolean) ? 0 : 1);
