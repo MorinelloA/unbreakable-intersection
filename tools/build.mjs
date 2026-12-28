@@ -5,6 +5,7 @@
 // that fails leaves the last one as it was.
 import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { pageFiles, publishedRelease } from "./lib/page.mjs";
 
 const project = resolve(import.meta.dirname, "..");
@@ -32,6 +33,23 @@ const HEADERS = `/${BASE}/*
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 `;
 
+/**
+ * Puts the new page where the old one was. Windows can refuse that for a moment, while another program has one of
+ * the files open.
+ */
+async function swapIn() {
+  for (let triesLeft = 20; ; triesLeft--) {
+    try {
+      rmSync(dist, { recursive: true, force: true });
+      renameSync(fresh, dist);
+      return;
+    } catch (error) {
+      if (triesLeft === 0) throw error;
+      await pause(100);
+    }
+  }
+}
+
 const site = join(project, "site");
 const files = await pageFiles(site, publishedRelease(site, join(project, "release")));
 
@@ -42,8 +60,7 @@ for (const [name, data] of files) {
   writeFileSync(file, data);
 }
 writeFileSync(join(fresh, "_headers"), HEADERS);
-rmSync(dist, { recursive: true, force: true });
-renameSync(fresh, dist);
+await swapIn();
 
 const size = [...files.values()].reduce((sum, data) => sum + Buffer.byteLength(data), 0);
 console.log(`${files.size} files in dist/${BASE}, ${Math.round(size / 1024)} KB.`);
