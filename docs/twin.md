@@ -8,7 +8,7 @@ The reasoning sounds fine: the first siren had its green, and everyone else is a
 
 The shortest way to trigger it from `start` is nine ticks of no input, a siren on N, three ticks of nothing, then a siren on E.
 
-It's the only controller here that's built without proofs.
+Rattle refuses to build it. It only runs on the page because the compiler for browsers checks no proofs.
 
 ## Ordinary tests don't catch it
 

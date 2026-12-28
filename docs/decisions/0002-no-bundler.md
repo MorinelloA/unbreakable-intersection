@@ -4,7 +4,7 @@ Date: 2026-12-27
 
 ## Decision
 
-The page is plain HTML, CSS and JavaScript modules, served as they're written. The test tools come from npm, and none of them ships.
+The page is plain HTML, CSS and JavaScript modules, served as they're written. The build only fills in the numbers and quotes in `index.html`. The test tools come from npm, and none of them ships.
 
 The code is split into parts, and `npm run check` enforces the split:
 
@@ -18,7 +18,7 @@ The code is split into parts, and `npm run check` enforces the split:
 
 ## Why
 
-- A skeptic can open the browser's developer tools and read the same files that are in the repo.
+- A skeptic can open the browser's developer tools and read the same scripts and styles that are in the repo.
 - Traffic that never reads the clock, and never uses math that browsers round differently, gives the same run everywhere. That's what makes the crash replay repeatable.
 - The checker and the model exist to catch mistakes in the rest, so they can't share code with it.
 

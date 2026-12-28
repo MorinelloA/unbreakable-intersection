@@ -172,6 +172,9 @@ export function refusalOf(output) {
 
 /** @typedef {{ address: string, checksum: string } | null} Release Null until the download is published. */
 
+/** The page says this part of the release's address itself, so the link can't be anything else. */
+const HTTPS = "https://";
+
 /**
  * The release that the page may tell people about. Its address is in release.json, and it's empty until the
  * release is out.
@@ -182,6 +185,7 @@ export function refusalOf(output) {
 export function publishedRelease(folder, archive) {
   const { address } = /** @type {{ address: string }} */ (readJson(join(folder, "release.json")));
   if (address === "") return null;
+  if (!address.startsWith(HTTPS)) throw new Error(`release.json needs an address with ${HTTPS}`);
   const files = existsSync(archive) ? readdirSync(archive) : [];
   const [file] = files.filter((name) => name.endsWith(".sha256"));
   if (!file) throw new Error("release.json has an address, but there's no checksum to go with it");
@@ -250,7 +254,7 @@ export function pageHtml(folder, { cases, states, release }) {
     "soak-twin": grouped(soak.twin.crashes),
     "closest-call": String(Math.floor(100 * soak.proved.closestCall) / 100),
     ...(release && {
-      "release-address": escaped(release.address),
+      "release-address": escaped(release.address.slice(HTTPS.length)),
       "release-checksum": escaped(release.checksum),
       "verify-command": escaped(VERIFY_COMMAND),
     }),

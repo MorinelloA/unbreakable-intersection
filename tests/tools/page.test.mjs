@@ -169,7 +169,9 @@ describe("the build refuses", () => {
     expect(claimProblems("x", "The proof covers four rules.")).toEqual([]);
   });
 
-  it("an address with no checksum", () => {
+  it("an address that is no link, or has no checksum", () => {
+    writeFileSync(join(folder, "release.json"), '{ "address": "example.test" }');
+    expect(() => publishedRelease(folder, join(folder, "nothing"))).toThrow("with https://");
     writeFileSync(join(folder, "release.json"), '{ "address": "https://example.test" }');
     expect(() => publishedRelease(folder, join(folder, "nothing"))).toThrow("no checksum");
     writeFileSync(join(folder, "x.tar.gz.sha256"), `${RELEASE.checksum}  x.tar.gz\n`);

@@ -23,7 +23,7 @@ Each bug was built three ways:
 | [The twin's bug](twin/) | B | `step` | A siren on N stops, and three ticks later one comes on E. N's straight light goes from green to red |
 | [A green has no limit while cars keep coming](green-has-no-limit/) | D | `is_go_over` | Someone presses the walk button as a car comes on N/S left. Cars keep coming there, and WALK never does |
 
-The inputs are the shortest that break the rule. They are in `bugs/NAME/Refuted.antt`, the latest first.
+For the first seven, the inputs are the shortest that break the rule. They are in `bugs/NAME/Refuted.antt`, the latest first.
 
 ## In `signal`
 

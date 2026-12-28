@@ -220,8 +220,9 @@
         <p>
           This controller is small enough to check the blunt way: try all 512 inputs in each of the
           {{states}} states that it can reach. Your browser does that here, with a checker that sees
-          nothing but the lights. A proof doesn't count cases, so it would still work on a
-          controller with far too many to try.
+          nothing but the lights. It catches conflicts, short yellows and short red pauses, but it
+          doesn't time how long anyone waits. A proof doesn't count cases, so it would still work on
+          a controller with far too many to try.
         </p>
         <button type="button" class="button tool" id="check">
           <span id="check-text">Check every case</span>
@@ -249,24 +250,24 @@
             <ul>
               <li>Two lights that conflict are never on together, whatever is in its memory.</li>
               <li>
-                Yellow always lasts 3 seconds, and the walk countdown 8. A light turns green only
-                once everything that crosses it has been red for at least 2.
+                From its start on, yellow always lasts 3 seconds and the walk countdown 8. A light
+                turns green only once everything that crosses it has been red for at least 2.
               </li>
               <li>
-                Every input gets an answer. If its memory ever holds nonsense, it shows all red for
-                10 seconds and starts over.
+                Every input gets an answer. If its memory ever holds a state that no run can reach,
+                it starts over, with 10 seconds of all red.
               </li>
               <li>
                 Once it has noticed them, a car gets its green within 75 seconds and a walker gets
-                WALK within 77, as long as no siren is on. A siren on its own gets its green within
-                11.
+                WALK within 77, as long as no siren is on. A siren that stays on, with no other,
+                gets its green within 11.
               </li>
               <!-- if released -->
               <li>
                 About the download, down to its machine code: what it has printed is always the
-                start of the right output, and it answers every line before it asks for the next
-                one. That's no promise to keep going. If it stalls or is killed, the output just
-                stops.
+                start of the right output, and whenever it asks for more input, it has answered
+                every line so far. That's no promise to keep going. If it stalls or is killed, the
+                output just stops.
               </li>
               <!-- end released -->
             </ul>
@@ -286,8 +287,9 @@
                 hit.
               </li>
               <li>
-                A car that enters on green is out of the crossing before all red ends. The closest
-                call had {{closest-call}} seconds to spare.
+                With the proved controller, every car was out of the crossing before anyone else
+                could get a green, even if it came too fast to stop for the yellow. The closest call
+                had {{closest-call}} seconds to spare.
               </li>
             </ul>
           </div>
@@ -298,6 +300,10 @@
               <li>
                 People obey the lights and clear the crossing in time. The proof is about lights and
                 knows nothing of cars.
+              </li>
+              <li>
+                The controller gets called once a second. It has no clock of its own, so the proof
+                counts steps.
               </li>
               <li>The rules say what I meant. No tool can check that.</li>
               <li>
@@ -321,10 +327,11 @@
         <h2 id="verify">Verify it yourself</h2>
         <div class="pair">
           <p>
-            <a href="{{release-address}}">The release</a> has a small Linux program that runs this
-            controller, with its source and its proofs. Unpack it, open a terminal in its folder,
-            and run one command. It checks every proof, builds the program again and compares the
-            two.
+            <a href="https://{{release-address}}">The release</a> has a small Linux program that
+            runs this controller, with its source and its proofs. Unpack it, open a terminal in its
+            folder, and run one command. It checks every proof in there, builds the program again
+            and compares the two. It runs in an image from a community project, which isn't
+            Anthropic's and has the proofs of Rattle's own library already checked.
           </p>
           <pre><code class="command">{{verify-command}}</code></pre>
           <p>

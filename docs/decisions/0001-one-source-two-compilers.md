@@ -6,7 +6,7 @@ Date: 2026-12-27
 
 The controller is one Rattle crate, and nothing edits it on its way to either compiler.
 
-- The official compiler, in a pinned image, checks the proofs and builds the Linux programs.
+- A community build of Anthropic's compiler, in a pinned image, checks the proofs and builds the Linux programs.
 - second-state's compiler, at a pinned commit, builds the same files for the browser. It accepts the contracts and skips the proofs.
 
 The crate uses only 32-bit numbers and no library, because that's what both compilers take in the same form.

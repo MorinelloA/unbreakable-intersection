@@ -20,8 +20,8 @@ export class Lookout {
   /** On how many steps someone was on the road at all. */
   crossings = 0;
   /**
-   * How long before the end of all red the last car that entered on green was out of the box, in seconds. It
-   * only means something for a controller that never skips the yellow.
+   * How long before the end of all red the last car was out of the box, in seconds. That's a car that came too
+   * fast to stop for the yellow. It only means something for a controller that never skips the yellow.
    */
   closestCall = Infinity;
   /** @type {(number | null)[]} The step on which each light's last green ended, if this has seen it. */
