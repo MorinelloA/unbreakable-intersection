@@ -21,5 +21,5 @@ describe("the proved controller, whatever comes", () => {
     // The closest call is a car that turned left at the last moment.
     expect(Math.min(...calls)).toBeGreaterThan(0.25);
     expect(Math.min(...calls)).toBeLessThan(1);
-  }, 60_000);
+  });
 });

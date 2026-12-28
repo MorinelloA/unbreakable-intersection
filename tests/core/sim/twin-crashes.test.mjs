@@ -15,7 +15,7 @@ describe("the twin", () => {
       return world.crashes.length > 0;
     });
     expect(crashed.length).toBeGreaterThanOrEqual(90);
-  }, 60_000);
+  });
 
   it("doesn't crash without sirens, because its bug is about two of them", () => {
     for (const seed of SEEDS) {
@@ -24,5 +24,5 @@ describe("the twin", () => {
       expect(world.crashes).toEqual([]);
       expect(world.brokenRule).toBeNull();
     }
-  }, 60_000);
+  });
 });

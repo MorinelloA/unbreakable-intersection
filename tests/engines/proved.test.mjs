@@ -5,28 +5,19 @@ import { answersOf, provedAnswers, sha256 } from "../support/answers.mjs";
 import { loadNamed } from "../support/engines.mjs";
 import { finish } from "../support/finish.mjs";
 
-const LONG = 60_000;
 const proved = await loadNamed("proved");
 
 describe("the proved engine", () => {
-  it(
-    "answers all 6,603,264 cases as the Linux program with every proof on does",
-    () => {
-      const answers = answersOf(proved);
-      expect(answers.states * 512).toBe(6_603_264);
-      expect(sha256(answers.words)).toBe(provedAnswers());
-    },
-    LONG,
-  );
+  it("answers all 6,603,264 cases as the Linux program with every proof on does", () => {
+    const answers = answersOf(proved);
+    expect(answers.states * 512).toBe(6_603_264);
+    expect(sha256(answers.words)).toBe(provedAnswers());
+  });
 
-  it(
-    "gives the checker nothing to refuse",
-    () => {
-      const all = { states: 12_897, cases: 6_603_264, broken: null, done: true };
-      expect(finish(everyCase(proved))).toEqual(all);
-    },
-    LONG,
-  );
+  it("gives the checker nothing to refuse", () => {
+    const all = { states: 12_897, cases: 6_603_264, broken: null, done: true };
+    expect(finish(everyCase(proved))).toEqual(all);
+  });
 
   it("answers a million random pairs of 32-bit numbers as the model does", () => {
     const model = new Controller();

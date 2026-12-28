@@ -58,7 +58,7 @@ describe("the numbers that came with the rules", () => {
     const { states, cases, broken } = finish(everyCase(model));
     expect({ states, cases, broken }).toEqual({ states: 12_897, cases: 6_603_264, broken: null });
     expect(valid).toHaveLength(states);
-  }, 60_000);
+  });
 
   // Each request's bit, a light that serves it, and the longest that it can wait once it's registered.
   it.each([

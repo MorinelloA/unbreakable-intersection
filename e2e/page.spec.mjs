@@ -130,6 +130,8 @@ test("keeps still for someone who asked for less motion", async ({ page }) => {
   await open(page);
   await expect(status(page)).toHaveText(/^Paused, because you asked for less motion/);
   await expect(playButton(page, "Play")).toBeVisible();
+  // The road is open a moment before it's drawn for the first time.
+  await drawFrames(page, 2);
   const before = await picture(page);
   await drawFrames(page, 40);
   expect(await picture(page)).toBe(before);

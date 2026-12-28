@@ -27,5 +27,5 @@ describe.each([
     }
     expect(crossings).toBeGreaterThan(100_000);
     expect({ hits, atRed }).toEqual({ hits: 0, atRed: 0 });
-  }, 60_000);
+  });
 });

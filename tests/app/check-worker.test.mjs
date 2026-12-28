@@ -29,7 +29,7 @@ describe("the check of every case", () => {
     const cases = reports.map((report) => report.cases);
     expect(cases).toEqual(cases.toSorted((a, b) => a - b));
     expect(last.seconds).toBeGreaterThan(0);
-  }, 60_000);
+  });
 
   it("stops at the first broken rule, with the shortest way there", async () => {
     const { last } = await reportsOn("twin");
@@ -37,7 +37,7 @@ describe("the check of every case", () => {
     expect(last.cases).toBeLessThan(6_603_264);
     expect(last.broken?.rule).toBe("North straight went from green to red with no yellow");
     expect(last.broken?.inputs).toHaveLength(14);
-  }, 60_000);
+  });
 });
 
 describe("the worker's messages", () => {
