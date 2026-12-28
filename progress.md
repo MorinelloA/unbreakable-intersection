@@ -4,7 +4,7 @@ Read this first, then `plan.md`. Update it at the end of each phase.
 
 ## Now
 
-**The last checkpoint: review the page and the release.** Everything is built and checked, and nothing is published. `docs/runbook.md` has what comes next, in order: push, publish, turn on "Verify it yourself", deploy, check the live page.
+**Publishing.** Everything is built, checked and reviewed. `docs/runbook.md` has the steps that are left, in order: push, publish the release, turn on "Verify it yourself", deploy, check the live page.
 
 The proofs were reviewed on December 28, 2026. The twin got a narrower bug in that review, because the ordinary tests caught its first one. `docs/twin.md` has the story.
 
@@ -23,7 +23,7 @@ The proofs were reviewed on December 28, 2026. The twin got a narrower bug in th
 | 7. The page                             | Done, December 28, 2026 |
 | 8. Check the page                       | Done, December 28, 2026 |
 | 9. The release folder                   | Done, December 28, 2026 |
-| Checkpoint: review the page and release | Next                    |
+| Checkpoint: review the page and release | Done, December 28, 2026 |
 
 ## What's proved
 
