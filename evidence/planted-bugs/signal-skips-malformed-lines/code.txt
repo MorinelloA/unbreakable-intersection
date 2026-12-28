@@ -1,0 +1,31 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: d74f5aca-3766-4613-b3d9-f003623066ea
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
+[16 / 62] checking cached actions
+[60 / 65] Checking the theorem of //signal:signal.tests; 0s disk-cache, processwrapper-sandbox ... (2 actions running)
+[61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `record {not-then-count-lt9 : record {branch : Either {𝓁, 0, 0} record {if-count-lt9 : record {is : 9 ≤ known.loop-byte.count}} record {if-count-lt9 : record {is : known.loop-byte.count < 9}; if-byte-eq48 : record {is : Unequal {𝓁} (Natural {𝓁}) known.in-Some.field-0.now 48}; if-byte-eq49 : record {is : Unequal {𝓁} (Natural {𝓁}) known.in-Some.field-0.now 49}}}; after-if-count-eq9 : record {state : ℕ; io : RattleChecker.Function.Io.Events {𝓁}; branch : Either {𝓁, 0, 0} record {if-count-eq9 : record {is : Equal {𝓁} (Natural {𝓁}) known.loop-byte.count 9}; if-byte-eq10 : record {is : Equal {𝓁} (Natural {𝓁}) known.in-Some.field-0.now 10}; step-state : record {result : ℕ; ensures : step-ensures-as-written {𝓁} record {} known.this-call known.loop-byte.state known.loop-byte.input result; range : result < 2 ^ 32}; print-then-byte-eq10 : record {result : re…[1291 bytes]…} ℕ known.after-if-count-lt9.state after-if-count-eq9.state; input-is : Equal {𝓁} ℕ known.after-if-count-lt9.input 0; count-is : Equal {𝓁} ℕ known.after-if-count-lt9.count 0; io-is : Equal {𝓁} (RattleChecker.Function.Io.Events {𝓁}) known.after-if-count-lt9.io after-if-count-eq9.io}`
+   --> signal/proofs/Lib.antt:121:26
+    |
+121 |           let state = way.step-state.ensures.value in
+    |                          ^^^^^^^^^^^
+      has no field `step-state`
+      its fields are `not-then-count-lt9`, `after-if-count-eq9`, `ranges-after-if-count-eq9`, `state-is`, `input-is`, `count-is`, `io-is`
+      (to paste this, add: from Prim.Native.Nat use ℕ, ◌<◌, ◌^◌, ◌≤◌; from Rattle.controller.contracts use step-ensures-as-written; from RattleTyping.Proofs.Citations use Either, Equal, Natural; from RattleTyping.Scalars use Unequal)
+
+found 1 error
+Target //signal:signal failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.441s, Critical Path: 8.52s
+INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

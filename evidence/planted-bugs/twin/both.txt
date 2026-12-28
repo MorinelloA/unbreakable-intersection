@@ -1,0 +1,76 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 3f0d16bd-572c-4b71-9c85-e8d9b339072c
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types differ only where one has `next stage 0 ticks last (remember stage 0 waiting asked) asked sirens` (expected), right after `Move stage 0 ticks (`
+   --> controller/lemmas/Moves.antt:100:5
+    |
+100 |     so (is_over stage 0 ticks (remember stage 0 waiting asked) asked sirens) refl
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (is_over stage 0 ticks (remember stage 0 waiting asked) asked sirens) (pack stage 1 1 last (rem…[59 bytes]…s 12) (ticks + 1) 12) last (remember stage 0 waiting asked))`
+      (found)
+      computed as far as they go, the two types differ only where one has `cond (is_le (compare 5 stage) && not (is_eq (compare sirens 0))) (bit_or waiting (cond (is_eq (compa…[334 bytes]…tage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage))))`
+      (expected) and the other has `bit_or waiting (cond (is_eq (compare (asked / 2 ^ stage % 2) 1)) (asked - 2 ^ stage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage)))` (found)
+      expected type `Move stage 0 ticks (next stage 0 ticks last (remember stage 0 waiting asked) asked sirens)`
+      but this has type `Move stage 0 ticks (cond (is_over stage 0 ticks (remember stage 0 waiting asked) asked sirens) (pack stage 1 1 last (remember stage 0 waiting asked)) (pack stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+error: as printed, the two types differ only where one has `next stage 0 ticks last (remember stage 0 waiting asked) asked 0` (expected), right after `Closer stage 0 ticks last request (`
+  --> controller/lemmas/Served.antt:55:5
+   |
+55 |     so (is_over stage 0 ticks (remember stage 0 waiting asked) asked 0) refl
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (is_over stage 0 ticks (remember stage 0 waiting asked) asked 0) (pack stage 1 1 last (remember…[54 bytes]…s 12) (ticks + 1) 12) last (remember stage 0 waiting asked))`
+      (found)
+      computed as far as they go, the two types differ only where one has `cond (is_le (compare 5 stage) && false) (bit_or waiting (cond (is_eq (compare (asked / 2 ^ stage % 2…[135 bytes]…tage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage))))`
+      (expected) and the other has `bit_or waiting (cond (is_eq (compare (asked / 2 ^ stage % 2) 1)) (asked - 2 ^ stage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage)))` (found), in 23 places
+      expected type `Closer stage 0 ticks last request (next stage 0 ticks last (remember stage 0 waiting asked) asked 0)`
+      but this has type `Closer stage 0 ticks last request (cond (is_over stage 0 ticks (remember stage 0 waiting asked) asked 0) (pack stage 1 1 last (remember stage 0 waiting asked)) (pack stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+error: computed as far as they go, the two types differ only where one has `cond (is_le (compare 5 stage) && true) (bit_or waiting (cond (is_eq (compare (asked / 2 ^ stage % 2)…[311 bytes]…tage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage))))`
+   --> controller/lemmas/Served.antt:303:28
+    |
+303 |     rw (some_siren arm m) (so (has_straight_green stage (2 ^ arm)) refl)
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      (expected) and the other has `bit_or waiting (cond (is_eq (compare (asked / 2 ^ stage % 2) 1)) (asked - 2 ^ stage) asked) + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage)))` (found), in 34 places
+      expected type `◌⊎◌ {0, 0} (Path Bool (is_eq (compare (◌%◌ (◌/◌ (cond {0} {A = ℕ} (is_eq (compare (◌%◌ (◌/◌ (cond {0} {A = ℕ} (cond {0} {A = Bool} false (cond {0} {A = Bool} (eqb stage 4) (leb 5 ticks) (cond {0} {A = Bool} (leb 5 stage) (leb 4 ticks) (◌&&◌ (◌&&◌ (not (eqb (remember stage 0 waiting asked) 0)) (leb 4 ticks)) (◌||◌ (leb 12 ticks) (not (has
+        asked stage)))))) (not (has_straight_green stage (◌^◌ 2 arm)))) (cond {0} {A = ℕ} (eqb 0 0) (cond {0} {A = ℕ} (◌&&◌ (leb 5 stage) (not false)) (pack (◌+◌ 5 (first_siren (◌^◌ 2 arm))) 0 1 last (remember stage 0 waiting asked)) (pack stage 1 1 last (remember stage 0 waiting asked))) (cond {0} {A = ℕ} (eqb 0 1) (pack stage 2 1 last (remember stage 0 waiting asked)) (choose
+        stage ticks last (remember stage 0 waiting asked) (◌^◌ 2 arm)))) (pack stage 0 (cond {0} {A = ℕ} (ltb ticks 12) (◌+◌ …[2896 bytes]…(cond {0} {A = Bool} false (cond {0} {A = Bool} (eqb stage 4) (leb 5 ticks) (cond {0} {A = Bool} (leb 5 stage) (leb 4 ticks) (◌&&◌ (◌&&◌ (not (eqb (remember stage 0 waiting asked) 0)) (leb 4 ticks)) (◌||◌ (leb 12 ticks) (not (has asked st
+        …[cut: the text would exceed the display's cap]`
+      but this has type `Nearer arm stage 0 ticks (cond {0} {A = ℕ} (not (has_straight_green stage (◌^◌ 2 arm))) (pack stage 1 1 last (remember stage 0 waiting asked)) (pack stage 0 (cond {0} {A = ℕ} (ltb ticks 12) (◌+◌ ticks 1) 12) last (remember stage 0 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from Rattle.controller.specs.Signal use choose; from native.Bool use is_eq, is_le)
+
+error: as printed, the two types differ only where one has `next stage phase ticks last waiting asked sirens` (expected), right after `ServedOrWaits request (`
+   --> controller/lemmas/Served.antt:577:5
+    |
+577 |     so (is_over stage phase ticks waiting asked sirens) (eqb phase 0) (eqb phase 1) (eqb sirens 0)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (is_over stage phase ticks waiting asked sirens) (cond (eqb phase 0) (pack stage 1 1 last waiti…[305 bytes]…age phase (cond (ltb ticks 12) (ticks + 1) 12) last waiting)`
+      (found)
+      computed as far as they go, the two types differ only where one has `cond (is_le (compare 5 stage) && (elim (is_eq (compare sirens 0)) as (λ x'. Bool) [ false ↦ true …[222 bytes]…))) (waiting + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage))))`
+      (expected) and the other has `waiting + 32 * (last + 5 * (1 + 13 * (1 + 3 * stage)))` (found), in 3 places
+      expected type `ServedOrWaits request (next stage phase ticks last waiting asked sirens)`
+      but this has type `ServedOrWaits request (cond (is_over stage phase ticks waiting asked sirens) (cond (eqb phase 0) (pack stage 1 1 last waiting) (cond (eqb phase 1) (pack stage 2 1 last waiting) (cond (eqb sirens 0) (cond (eqb waiting 0) (pack stage 2 ticks last waiting) (pack (next_request last waiting) 0 1 (next_request last waiting) (without waiting (next_request last waiting)))) (pack (5 +
+        first_siren sirens) 0 1 last waiting)))) (pack stage phase (cond (ltb ticks 12) (ticks + 1) 12) last waiting))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+found 4 errors
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.974s, Critical Path: 5.52s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

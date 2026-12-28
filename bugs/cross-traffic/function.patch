@@ -1,0 +1,11 @@
+--- a/prover/controller/specs/Signal.antt
++++ b/prover/controller/specs/Signal.antt
+@@ -65,7 +65,7 @@ valid state =
+ abbrev pub lights : (stage : ℕ) → ℕ
+ lights stage =
+     cond (eqb stage 0) (4 * (1 + 4096))
+-      (cond (eqb stage 1) (1 + 4096)
++      (cond (eqb stage 1) (1 + 64 + 4096 + 262144)
+         (cond (eqb stage 2) (4 * (64 + 262144))
+           (cond (eqb stage 3) (64 + 262144)
+             (cond (eqb stage 4) (16 * (1 + 64 + 4096 + 262144))

@@ -1,0 +1,132 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: e37d48fa-0256-429b-9b2b-479449f409f3
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[12 / 22] Running the object step of @rattle//library/core:core; 0s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[19 / 22] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox
+[20 / 22] [Prepa] Checking the theorem of //controller:controller
+[20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a hypothesis at its arguments, write the step by hand, or call `grind` — `grind_qf` finds no proof, but the goal may hold
+  --> controller/proofs/Lib.antt:45:84
+   |
+45 |     let value : known.match-phase.value ≡ step known.args.state known.args.input = grind_qf in
+   |                                                                                    ^^^^^^^^
+      it decides only first-order, simply typed facts and goals, and leaves a slow value far down in a list unread. Outside that: `Target`, `record {in_default : record {is : IsNoneOf (int_sort {𝓁} u32) (cons {𝓁, 0} 0 (cons {𝓁, 0} 1 (empty_list {𝓁, 0} {A = ℕ}))) known.phase_of.result}; choose : record {result : ℕ; ensures : choose-ensures-as-written {𝓁} record {} known.this-call
+        known.stage_of.result known.ticks_of.result known.last_of-last.result known.remember-waiting.result (known.args.input / 32 % 16) result; ran…`
+      `record {not-then-stage-eq4 : record {branch : Either {𝓁, 0, 0} record {if-stage-eq4 : record {is : Unequal {𝓁} (Natural {𝓁}) known.stage_of.result 4}} record {if-stage-eq4 : record {is : Equal {𝓁} (Natural {𝓁}) known.stage_of.result 4}; if-sirens-ne0 : record {is : Equal {𝓁} (Natural {𝓁}) (known.args.input / 32 % 16) 0}}}; pack-else-stage-eq4 : record {result : ℕ;
+        ensures : …`.
+      By the other facts alone, the goal fails, where it asks for `known.match-phase.value ≡ step known.args.state known.args.input`, at `step known.args.state known.args.input` = `27328`
+      `known.match-phase.value` = `29408`, `known.args.state` = `25248`, `compare (suc known.args.state) 62400` = `lt`, `ltb known.args.state 62400` = `true`, `known.args.state / 160` = `157`, `known.args.state / 160 % 13` = `1`, `compare (known.args.state / 160 % 13) 0` = `gt`, `eqb (ticks_of known.args.state) 0` = `false`, `known.args.state / 2080` = `12`, `compare (known.args.state / 2080 % 3) 0`
+        = `eq`, `eqb (phase_of known.args.state) 0` = `true`, and 630 more terms
+      (to paste this, add: from Prim.Native.Nat use compare, eq, gt, lt, suc, ◌%◌, ◌/◌; from Rattle.controller.crate.contracts use choose-ensures-as-written; from Rattle.controller.specs use phase_of, ticks_of; from RattleGenerated.Prelude use eqb, false, ltb, true; from RattleLanguage.Syntax use u32; from RattleLanguage.Target use Target; from RattleTyping.Proofs.Citations use Either, Equal,
+        Natural, cons, empty_list; from RattleTyping.Scalars use IsNoneOf, Unequal, int_sort)
+
+error: `step` has goals that its tactic doesn't prove
+  --> controller/src/lib.rt:56:1
+   |
+56 | pub fn step(state: u32, input: u32) -> u32
+   | ^
+      this-call : ThisCall
+      args : { state : ℕ; input : ℕ; }
+      ranges : { state : args.state < (2 ^ 32); input : args.input < (2 ^ 32); }
+      is_valid : { result : Bool; ensures : ⟦value : result ≡ specs.valid state⟧ where state = args.state, result = is_valid.result; }
+      if-not-is_valid : { is : is_valid.result ≡ false; }
+      start : { result : ℕ; ensures : ⟦value : result ≡ specs.start; starts_red : specs.StartsRed (specs.history result); no_shortcuts : (inputs : List ℕ) → specs.NoShortcuts (specs.history result inputs); serves_requests : specs.ServesRequests (specs.history result); serves_sirens : specs.ServesSirens (specs.history result)⟧ where result = start.result; range : start.result < (2 ^ 32); }
+      -- no longer known: if-not-is_valid, start
+      if-not-is_valid : { is : is_valid.result ≡ true; }
+      stage_of : { result : ℕ; ensures : ⟦value : result ≡ state / 6240⟧ where state = args.state, result = stage_of.result; range : stage_of.result < (2 ^ 32); }
+      phase_of : { result : ℕ; ensures : ⟦value : result ≡ state / 2080 % 3⟧ where state = args.state, result = phase_of.result; range : phase_of.result < (2 ^ 32); }
+      ticks_of : { result : ℕ; ensures : ⟦value : result ≡ state / 160 % 13⟧ where state = args.state, result = ticks_of.result; range : ticks_of.result < (2 ^ 32); }
+      last_of-last : { result : ℕ; ensures : ⟦value : result ≡ state / 32 % 5⟧ where state = args.state, result = last_of-last.result; range : last_of-last.result < (2 ^ 32); }
+      ranges-asked : { asked : (args.input % 32) < (2 ^ 32); }
+      ranges-sirens : { sirens : ((args.input / 32) % 16) < (2 ^ 32); }
+      remember-waiting : { result : ℕ; ensures : ⟦value : result ≡ specs.remember stage phase waiting asked⟧ where stage = stage_of.result, phase = phase_of.result, waiting = args.state % 32, asked = args.input % 32, result = remember-waiting.result; range : remember-waiting.result < (2 ^ 32); }
+      is_over : { result : Bool; ensures : ⟦value : result ≡ specs.is_over stage phase ticks waiting asked sirens⟧ where stage = stage_of.result, phase = phase_of.result, ticks = ticks_of.result, waiting = remember-waiting.result, asked = args.input % 32, sirens = (args.input / 32) % 16, result = is_over.result; }
+      if-not-is_over : { is : is_over.result ≡ false; }
+      if-ticks-lt12 : { is : ticks_of.result < 12; }
+      -- no longer known: if-ticks-lt12
+      if-ticks-lt12 : { value : ℕ; branch :
+      | inl way
+        if-ticks-lt12 : { is : ticks_of.result < 12; }
+        value-is : if-ticks-lt12.value ≡ ticks_of.result + 1
+      | inr way
+        if-ticks-lt12 : { is : 12 ≤ ticks_of.result; }
+        value-is : if-ticks-lt12.value ≡ 12
+      }
+      ranges-if-ticks-lt12 : { value : if-ticks-lt12.value < (2 ^ 32); }
+      pack : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = phase_of.result, ticks = if-ticks-lt12.value, last = last_of-last.result, waiting = remember-waiting.result, result = pack.result; range : pack.result < (2 ^ 32); }
+      -- no longer known: if-not-is_over, if-ticks-lt12, ranges-if-ticks-lt12, pack
+      if-not-is_over : { is : is_over.result ≡ true; }
+      in_0 : { is : phase_of.result ≡ 0; }
+      if-stage-eq4 : { is : stage_of.result ≡ 4; }
+      if-sirens-ne0 : { is : ¬ ((args.input / 32) % 16 ≡ 0); }
+      -- no longer known: if-stage-eq4, if-sirens-ne0
+      not-then-stage-eq4 : { branch :
+      | inl way
+        if-stage-eq4 : { is : ¬ (stage_of.result ≡ 4); }
+      | inr way
+        if-stage-eq4 : { is : stage_of.result ≡ 4; }
+        if-sirens-ne0 : { is : (args.input / 32) % 16 ≡ 0; }
+      }
+      -- no longer known: in_0, not-then-stage-eq4
+      in_1 : { is : phase_of.result ≡ 1; }
+      -- no longer known: in_1
+      in_default : { is : IsNoneOf (int_sort u32) (0 ∷ (1 ∷ [])) phase_of.result; }
+      -- no longer known: in_default
+      match-phase : { value : ℕ; branch :
+      | inl way
+        in_0 : { is : phase_of.result ≡ 0; }
+        after-if-stage-eq4 : { value : ℕ; branch :
+        | inl way
+          if-stage-eq4 : { is : stage_of.result ≡ 4; }
+          if-sirens-ne0 : { is : ¬ ((args.input / 32) % 16 ≡ 0); }
+          pack-then-sirens-ne0 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = 2, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-then-sirens-ne0.result; range : pack-then-sirens-ne0.result < (2 ^ 32); }
+          value-is : after-if-stage-eq4.value ≡ pack-then-sirens-ne0.result
+        | inr way
+          not-then-stage-eq4 : { branch :
+          | inl way
+            if-stage-eq4 : { is : ¬ (stage_of.result ≡ 4); }
+          | inr way
+            if-stage-eq4 : { is : stage_of.result ≡ 4; }
+            if-sirens-ne0 : { is : (args.input / 32) % 16 ≡ 0; }
+          }
+          pack-else-stage-eq4 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = 1, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-else-stage-eq4.result; range : pack-else-stage-eq4.result < (2 ^ 32); }
+          value-is : after-if-stage-eq4.value ≡ pack-else-stage-eq4.result
+        }
+        ranges-after-if-stage-eq4 : { value : after-if-stage-eq4.value < (2 ^ 32); }
+        value-is : match-phase.value ≡ after-if-stage-eq4.value
+      | inr (inl way)
+        in_1 : { is : phase_of.result ≡ 1; }
+        pack-in_1 : { result : ℕ; ensures : ⟦value : result ≡ specs.pack stage phase ticks last waiting⟧ where stage = stage_of.result, phase = 2, ticks = 1, last = last_of-last.result, waiting = remember-waiting.result, result = pack-in_1.result; range : pack-in_1.result < (2 ^ 32); }
+        value-is : match-phase.value ≡ pack-in_1.result
+      | inr (inr way)
+        in_default : { is : IsNoneOf (int_sort u32) (0 ∷ (1 ∷ [])) phase_of.result; }
+        choose : { result : ℕ; ensures : ⟦value : result ≡ specs.choose stage ticks last waiting sirens⟧ where stage = stage_of.result, ticks = ticks_of.result, last = last_of-last.result, waiting = remember-waiting.result, sirens = (args.input / 32) % 16, result = choose.result; range : choose.result < (2 ^ 32); }
+        value-is : match-phase.value ≡ choose.result
+      }
+      ranges-match-phase : { value : match-phase.value < (2 ^ 32); }
+    goal returns, line 79 : ⟦result ≡ specs.step state input⟧ where state = args.state, input = args.input, result = match-phase.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.controller.crate.needs use step-returns-goal
+      pub step-returns {𝓁} : step-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      step-returns known = grind_qf
+
+found 2 errors
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 18.589s, Critical Path: 16.38s
+INFO: 10 processes: 3 internal, 7 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

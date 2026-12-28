@@ -1,0 +1,34 @@
+-- The input is nine lines with no request and one with N/S left, and it prints twelve R's eleven times. The
+-- last of those should have a green left arrow.
+
+from Prim.Native.Nat use ℕ
+from Rattle.controller.specs use history, start
+from Rattle.signal.crate.proofs.Lines use are_same
+from Rattle.signal.crate.proofs.OneReading use one_reading
+from Rattle.signal.specs use Exits, lines, text_of
+from Rattle.std.specs.Lemmas.Io use append_nothing
+from Rattle.std.specs.System.Io use Exchange, bytes_in, bytes_out
+from std.Bool use false≢true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev inputs_read : List ℕ
+inputs_read = [ 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+
+abbrev all_red : List ℕ
+all_red = [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
+
+refuted : (calls : List Exchange)
+    → bytes_in 0 calls ≡ text_of inputs_read
+    → bytes_out 1 calls ≡ lines all_red
+    → Exits 0 calls
+    → ⊥
+refuted calls read printed (inl (_, (_, (inputs, (answers, _))))) =
+    let same = one_reading inputs inputs_read answers.in_range refl
+      (sym (append_nothing _) ∙ sym answers.has_read ∙ read) in
+    let shown = sym answers.has_printed ∙ append_nothing _ ∙ printed in
+    false≢true (ap (λ i. are_same (lines (history start i)) (lines all_red)) (sym same)
+      ∙ ap (λ bytes. are_same bytes (lines all_red)) shown)
+refuted _ _ _ (inr (inl (is, _))) = absurd (omega only is)
+refuted _ _ _ (inr (inr (is, _))) = absurd (omega only is)

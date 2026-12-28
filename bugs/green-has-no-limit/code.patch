@@ -1,0 +1,11 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -145,7 +145,7 @@ fn is_go_over(stage: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) ->
+     } else if stage >= SIREN_N {
+         ticks >= 4
+     } else {
+-        waiting != 0 && ticks >= 4 && (ticks >= 12 || !has(asked, stage))
++        waiting != 0 && ticks >= 4 && !has(asked, stage)
+     }
+ }
+ 

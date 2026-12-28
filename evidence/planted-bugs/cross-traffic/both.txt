@@ -1,0 +1,41 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 1ea6395d-126b-47a7-b979-9ecf77b33955
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types differ only where one has `true` (expected), right after `… 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k))) ≡`
+  --> controller/lemmas/Lights.antt:48:96
+   |
+48 |     let stages = of_all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k))) refl stage s in
+   |                                                                                                ^^^^
+      and the other has `all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k)))` (found)
+      computed as far as they go, the two types are `Path Bool false true` (expected) and `Path Bool false false` (found)
+      expected type `all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k))) ≡ true`
+      but this has type `all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k))) ≡ all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k)))`
+
+error: expected type `false ≡ true`, but this has type `false ≡ false`
+  --> controller/lemmas/Turns.antt:29:92
+   |
+29 |     let requests = of_all_below 5 (λ i. all_below 10 (λ j. all_below 3 (λ k. fits i j k))) refl request r in
+   |                                                                                            ^^^^
+      computed as far as they go, the two types are `Path Bool false true` (expected) and `Path Bool false false` (found)
+      both types are shown computed, as a hole's goal is
+
+found 2 errors
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.888s, Critical Path: 5.11s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

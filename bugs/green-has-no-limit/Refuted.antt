@@ -1,0 +1,11 @@
+-- Someone presses the walk button as a car comes on N/S left. Then cars keep coming there, and WALK never does.
+
+from Rattle.controller.specs use ServesRequests, history, start
+from native.List use replicate
+from std.Bool use false≢true
+from std.List use [], ◌∷◌
+from std.Path use refl
+
+refuted : ServesRequests (history start) → ⊥
+unfolding replicate
+refuted serves = false≢true (serves 4 [ 17, 0, 0, 0, 0, 0, 0, 0, 0, 0 ] (replicate 77 1) omega refl refl refl)

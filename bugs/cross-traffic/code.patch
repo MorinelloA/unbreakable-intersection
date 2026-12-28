@@ -1,0 +1,11 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -97,7 +97,7 @@ fn lights(stage: u32) -> u32
+ {
+     match stage {
+         NS_LEFT => LEFT * (N + S),
+-        NS_STRAIGHT => N + S,
++        NS_STRAIGHT => N + S + E + W,
+         EW_LEFT => LEFT * (E + W),
+         EW_STRAIGHT => E + W,
+         WALK => CROSSWALK * (N + E + S + W),

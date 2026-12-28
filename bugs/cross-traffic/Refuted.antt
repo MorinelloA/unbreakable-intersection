@@ -1,0 +1,9 @@
+-- A car on N/S straight gets its green, and E's straight light is green too.
+
+from Rattle.controller.specs use NoConflicts, after, lamps, start
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use refl
+
+refuted : NoConflicts (lamps (after start [ 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 ])) → ⊥
+refuted no_conflicts = elim (no_conflicts 0 3 refl) [ | inl is ↦ absurd (omega only is) | inr is ↦ absurd (omega only is) ]

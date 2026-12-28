@@ -1,0 +1,38 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: c438d1e1-df79-4029-8d23-12357bfbf41a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
+[1 / 1] no actions running
+[60 / 65] Checking the theorem of //signal:signal.tests; 1s disk-cache, processwrapper-sandbox ... (2 actions running)
+[61 / 65] Checking the theorem of //signal:signal; 2s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `Rattle.signal.crate.needs.run-known-26` has no field `step-state`
+   --> signal/proofs/Lib.antt:103:85
+    |
+103 |     record { plain = tt; io = subst⁻¹ (λ s. Owes known.loop-byte.io (lamps s)) known.step-state.ensures.value (owes it) }
+    |                                                                                     ^^^^^^^^^^^
+      the fields that can be named here are `before`, `if-byte-eq10`, `if-count-eq9`, `not-then-count-lt9`, `in-Some`, `ranges-byte`, `ranges-loop-byte`, `borrow-next`, `next`, `at-loop-byte-init`, `loop-byte`, `at-split_at-requires`, `split_at`, `into_iter`, `if-size-eq0`, `in-Ok`, `ranges-size`, `at-read-requires`, `read`, `ranges-returned-buffer`, `ranges-loop-buffer`, `borrow-read`,
+        `at-loop-buffer-init`, `loop-buffer`, `in_ok-print`, `at-print-requires`, `print`, `start-state`, `this-call`, `args`, `io`, `requires`, `target`, `target-width`, `wide_words`, `ranges`
+
+error: `rw`: no occurrence of the path's left endpoint in the hypothesis's type. Write the family yourself and transport, `subst (λ x. …) e h`. The search is in what the hypothesis's type computes to. A call of which no clause has fired shows only its arguments, unless the list names its definition, as in `rw (e, d) at h`. Looked for `way.step-state.result` in the hypothesis's type `elim (result-Result-make-Ok {𝓁} ⊤ ℕ way.in_ok-print-2.field-0) as (λ x. Type 0) [ Ok x ↦ HasPrinted (io_after {𝓁} known.loop-byte.io way.print-then-byte-eq10.io).old (io_after {𝓁} known.loop-byte.io way.print-then-byte-eq10.io).new (lamps known.loop-byte.state) | Err status ↦ ◌≡◌ {A = ℕ} status 1 × HasFailed (io_after {𝓁} known.loop-byte.io way.print-then-byte-eq10.io).new ]`
+   --> signal/proofs/Lib.antt:123:29
+    |
+123 |           let has_printed = rw state at (rw way.in_ok-print-2.is at way.print-then-byte-eq10.ensures.io) in
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      (looked inside `Rattle.core.contracts.result-Result-make-Ok`, `Rattle.core.contracts.result-Result-make-Ok.@abbrev`, `HasPrinted`)
+      (to paste this, add: from Prim.Native.Nat use ℕ; from Rattle.core.contracts use result-Result-make-Ok; from Rattle.signal.specs use HasFailed; from RattleGenerated.Logic.Special use io_after; from RattleGenerated.Prelude use Err, ⊤)
+
+found 2 errors
+Target //signal:signal failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 14.716s, Critical Path: 11.17s
+INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

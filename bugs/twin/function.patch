@@ -1,0 +1,13 @@
+--- a/prover/controller/specs/Signal.antt
++++ b/prover/controller/specs/Signal.antt
+@@ -122,7 +122,9 @@ choose stage ticks last waiting sirens =
+ -- What follows a phase that has lasted long enough.
+ abbrev pub move_on : (stage phase ticks last waiting sirens : ℕ) → ℕ
+ move_on stage phase ticks last waiting sirens =
+-    cond (eqb phase 0) (pack stage 1 1 last waiting)
++    cond (eqb phase 0)
++      (cond (leb 5 stage && not (eqb sirens 0)) (pack (5 + first_siren sirens) 0 1 last waiting)
++        (pack stage 1 1 last waiting))
+       (cond (eqb phase 1) (pack stage 2 1 last waiting) (choose stage ticks last waiting sirens))
+ 
+ -- `waiting` already has this tick's requests.

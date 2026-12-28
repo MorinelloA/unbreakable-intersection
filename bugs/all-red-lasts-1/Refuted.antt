@@ -1,0 +1,9 @@
+-- N's straight light turns green when S's left arrow has been red for only one tick.
+
+from Prim.Native.Nat use ◌<◌
+from Rattle.controller.specs use Follows, NoShortcuts, history, start
+from std.List use [], ◌∷◌
+from std.Path use refl
+
+refuted : NoShortcuts (history start [ 2, 0, 0, 0, 32, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]) → ⊥
+refuted (now, _) = absurd (omega only ((now 0 omega).to_green refl refl 7 refl))

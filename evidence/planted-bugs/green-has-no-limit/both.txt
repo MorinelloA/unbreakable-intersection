@@ -1,0 +1,33 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 74f1532b-d8e1-45be-9581-bdf427063b02
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one; list the hypothesis that the call needs, or take `only` out
+  --> controller/lemmas/Served.antt:89:18
+   |
+89 |           still (grind_qf only (r, e, someone))
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind_qf` finds no proof from the facts alone. As far as they tell, the goal fails, where it asks for `until_next stage 0 (cond (ltb ticks 12) (ticks + 1) 12) < until_next stage 0 ticks`
+      at `until_next stage 0 (cond (ltb ticks 12) (ticks + 1) 12)` = `6`, `until_next stage 0 ticks` = `6`, `ticks` = `12`, `compare stage 4` = `lt`, `eqb stage 4` = `false`, `compare 5 stage` = `gt`, `leb 5 stage` = `false`, `compare 4 ticks` = `lt`, `leb 4 ticks` = `true`, `compare (suc ticks) 12` = `gt`, `ltb ticks 12` = `false`, `cond (ltb ticks 12) (ticks + 1) 12` = `12`, and 116 more terms. It
+        knows nothing more about `2 ^ stage`, `bit_or waiting (without asked stage)`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, lt)
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.770s, Critical Path: 4.88s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

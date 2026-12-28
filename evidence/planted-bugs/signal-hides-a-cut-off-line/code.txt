@@ -1,0 +1,27 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: f0ab64e4-56d4-4f84-8dae-cee367d004c6
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
+[61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `Rattle.signal.crate.needs.run-known-10` has no field `if-count-eq0`
+  --> signal/proofs/Lib.antt:79:15
+   |
+79 |     elim known.if-count-eq0.branch [
+   |               ^^^^^^^^^^^^^
+      the fields that can be named here are `before`, `if-size-eq0`, `in-Ok`, `ranges-size`, `at-read-requires`, `read`, `ranges-returned-buffer`, `ranges-loop-buffer`, `borrow-read`, `at-loop-buffer-init`, `loop-buffer`, `in_ok-print`, `at-print-requires`, `print`, `start-state`, `this-call`, `args`, `io`, `requires`, `target`, `target-width`, `wide_words`, `ranges`
+
+found 1 error
+Target //signal:signal failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 8.172s, Critical Path: 7.26s
+INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

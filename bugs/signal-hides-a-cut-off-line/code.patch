@@ -1,0 +1,11 @@
+--- a/prover/signal/src/main.rt
++++ b/prover/signal/src/main.rt
+@@ -43,7 +43,7 @@
+             Err(_) => return Err(FAILED),
+         };
+         if size == 0 {
+-            return if count == 0 { Ok(()) } else { Err(MALFORMED) };
++            return Ok(());
+         }
+         for &byte in buffer.split_at(size).0 {
+             if count < 9 && (byte == b'0' || byte == b'1') {

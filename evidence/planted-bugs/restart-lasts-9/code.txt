@@ -1,0 +1,53 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 28b63013-6377-4428-ace7-d843651c494a
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+[20 / 22] [Prepa] Checking the theorem of //controller:controller
+[20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `all_red_ticks` has goals that its tactic doesn't prove
+   --> controller/src/lib.rt:173:1
+    |
+173 | fn all_red_ticks(stage: u32) -> u32
+    | ^
+      this-call : ThisCall
+      args : { stage : ℕ; }
+      ranges : { stage : args.stage < (2 ^ 32); }
+      if-stage-eq9 : { value : ℕ; branch :
+      | inl way
+        if-stage-eq9 : { is : args.stage ≡ 9; }
+        value-is : if-stage-eq9.value ≡ 9
+      | inr way
+        if-stage-eq9 : { is : ¬ (args.stage ≡ 9); }
+        value-is : if-stage-eq9.value ≡ 2
+      }
+      ranges-if-stage-eq9 : { value : if-stage-eq9.value < (2 ^ 32); }
+    goal returns, line 176 : ⟦result ≡ specs.all_red_ticks stage⟧ where stage = args.stage, result = if-stage-eq9.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.all_red_ticks-ensures-value {𝓁} record {} known.this-call known.args.stage known.if-stage-eq9.value`
+      -- at `Rattle.controller.specs.Signal.all_red_ticks known.args.stage` = `10`, `known.if-stage-eq9.value` = `9`, `known.args.stage` = `9`, `Prim.Native.Nat.compare known.args.stage 9`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.stage 9` = `std.Bool.true`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.controller.crate.needs use all_red_ticks-returns-goal
+      pub all_red_ticks-returns {𝓁} : all_red_ticks-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      all_red_ticks-returns known = grind_qf
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.060s, Critical Path: 11.39s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

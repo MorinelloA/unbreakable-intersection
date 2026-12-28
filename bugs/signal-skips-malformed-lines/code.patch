@@ -1,0 +1,12 @@
+--- a/prover/signal/src/main.rt
++++ b/prover/signal/src/main.rt
+@@ -55,7 +55,8 @@
+                 input = 0;
+                 count = 0;
+             } else {
+-                return Err(MALFORMED);
++                input = 0;
++                count = 0;
+             }
+         }
+     }

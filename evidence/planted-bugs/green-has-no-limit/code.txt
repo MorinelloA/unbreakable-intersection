@@ -1,0 +1,101 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 65a752f8-0835-42f5-ac55-86a2f05640f8
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+[20 / 22] [Prepa] Checking the theorem of //controller:controller
+[20 / 22] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_go_over` has goals that its tactic doesn't prove
+   --> controller/src/lib.rt:138:1
+    |
+138 | fn is_go_over(stage: u32, ticks: u32, waiting: u32, asked: u32, sirens: u32) -> bool
+    | ^
+      this-call : ThisCall
+      args : { stage : ℕ; ticks : ℕ; waiting : ℕ; asked : ℕ; sirens : ℕ; }
+      requires : ⟦stage < 10⟧ where stage = args.stage
+      ranges : { stage : args.stage < (2 ^ 32); ticks : args.ticks < (2 ^ 32); waiting : args.waiting < (2 ^ 32); asked : args.asked < (2 ^ 32); sirens : args.sirens < (2 ^ 32); }
+      if-sirens-ne0 : { is : ¬ (args.sirens ≡ 0); }
+      -- no longer known: if-sirens-ne0
+      if-sirens-ne0 : { is : args.sirens ≡ 0; }
+      if-stage-eq4 : { is : ¬ (args.stage ≡ 4); }
+      if-stage-ge5 : { is : args.stage < 5; }
+      if-waiting-ne0 : { is : ¬ (args.waiting ≡ 0); }
+      if-ticks-ge4 : { is : 4 ≤ args.ticks; }
+      -- no longer known: if-sirens-ne0, if-stage-eq4, if-stage-ge5, if-waiting-ne0, if-ticks-ge4
+      if-sirens-ne0 : { value : Bool; branch :
+      | inl way
+        if-sirens-ne0 : { is : ¬ (args.sirens ≡ 0); }
+        has_straight_green : { result : Bool; ensures : ⟦value : result ≡ specs.has_straight_green stage sirens⟧ where stage = args.stage, sirens = args.sirens, result = has_straight_green.result; }
+        value-is : if-sirens-ne0.value ≡ not has_straight_green.result
+      | inr way
+        if-sirens-ne0 : { is : args.sirens ≡ 0; }
+        if-stage-eq4 : { value : Bool; branch :
+        | inl way
+          if-stage-eq4 : { is : args.stage ≡ 4; }
+          value-is : if-stage-eq4.value ≡ leb 5 args.ticks
+        | inr way
+          if-stage-eq4 : { is : ¬ (args.stage ≡ 4); }
+          if-stage-ge5 : { value : Bool; branch :
+          | inl way
+            if-stage-ge5 : { is : 5 ≤ args.stage; }
+            value-is : if-stage-ge5.value ≡ leb 4 args.ticks
+          | inr way
+            if-stage-ge5 : { is : args.stage < 5; }
+            after-if-waiting-ne0 : { value : Bool; branch :
+            | inl way
+              if-waiting-ne0 : { is : ¬ (args.waiting ≡ 0); }
+              if-ticks-ge4 : { is : 4 ≤ args.ticks; }
+              has : { result : Bool; ensures : ⟦value : result ≡ specs.has bits index⟧ where bits = args.asked, index = args.stage, result = has.result; }
+              if-not-has : { is : has.result ≡ false; }
+              value-is : after-if-waiting-ne0.value ≡ true
+            | inr way
+              not-then-waiting-ne0 : { branch :
+              | inl way
+                if-waiting-ne0 : { is : args.waiting ≡ 0; }
+              | inr (inl way)
+                if-waiting-ne0 : { is : ¬ (args.waiting ≡ 0); }
+                if-ticks-ge4 : { is : args.ticks < 4; }
+              | inr (inr way)
+                -- as in the way before, through if-waiting-ne0
+                if-ticks-ge4 : { is : 4 ≤ args.ticks; }
+                has : { result : Bool; ensures : ⟦value : result ≡ specs.has bits index⟧ where bits = args.asked, index = args.stage, result = has.result; }
+                if-not-has : { is : has.result ≡ true; }
+              }
+              value-is : after-if-waiting-ne0.value ≡ false
+            }
+            value-is : if-stage-ge5.value ≡ after-if-waiting-ne0.value
+          }
+          value-is : if-stage-eq4.value ≡ if-stage-ge5.value
+        }
+        value-is : if-sirens-ne0.value ≡ if-stage-eq4.value
+      }
+    goal returns, line 150 : ⟦result ≡ specs.is_go_over stage ticks waiting asked sirens⟧ where stage = args.stage, ticks = args.ticks, waiting = args.waiting, asked = args.asked, sirens = args.sirens, result = if-sirens-ne0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.is_go_over-ensures-value {𝓁} record {} known.this-call known.args.stage known.args.ticks known.args.waiting known.args.asked known.args.sirens known.if-sirens-ne0.value`
+      -- at `Rattle.controller.specs.Signal.is_go_over known.args.stage known.args.ticks known.args.waiting known.args.asked known.args.sirens` = `std.Bool.true`, `known.if-sirens-ne0.value`
+      -- = `std.Bool.false`, `Prim.Native.Nat.compare known.args.sirens 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.sirens 0` = `std.Bool.true`, `Prim.Native.Nat.compare known.args.stage 4` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.stage 4` = `std.Bool.false`, `known.args.ticks` = `12`, `Prim.Native.Nat.compare 5 known.args.ticks` = `Prim.Native.Nat.lt`,
+      -- `native.Bool.leb 5 known.args.ticks` = `std.Bool.true`, `Prim.Native.Nat.compare 5 known.args.stage` = `Prim.Native.Nat.gt`, `native.Bool.leb 5 known.args.stage` = `std.Bool.false`, `Prim.Native.Nat.compare 4 known.args.ticks` = `Prim.Native.Nat.lt`, and 97 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.controller.crate.needs use is_go_over-returns-goal
+      pub is_go_over-returns {𝓁} : is_go_over-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_go_over-returns known = grind_qf
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 11.922s, Critical Path: 11.40s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

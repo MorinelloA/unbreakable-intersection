@@ -1,0 +1,15 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -68,7 +68,11 @@ pub fn step(state: u32, input: u32) -> u32
+         return pack(stage, phase, if ticks < 12 { ticks + 1 } else { 12 }, last, waiting);
+     }
+     match phase {
+-        GO => pack(stage, CLEARING, 1, last, waiting),
++        GO => if stage == WALK && sirens != 0 {
++            pack(stage, ALL_RED, 1, last, waiting)
++        } else {
++            pack(stage, CLEARING, 1, last, waiting)
++        },
+         CLEARING => pack(stage, ALL_RED, 1, last, waiting),
+         _ => choose(stage, ticks, last, waiting, sirens),
+     }

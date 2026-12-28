@@ -1,0 +1,11 @@
+--- a/prover/controller/specs/Signal.antt
++++ b/prover/controller/specs/Signal.antt
+@@ -93,7 +93,7 @@ is_go_over stage ticks waiting asked sirens =
+     cond (eqb sirens 0)
+       (cond (eqb stage 4) (leb 5 ticks)
+         (cond (leb 5 stage) (leb 4 ticks)
+-          (not (eqb waiting 0) && leb 4 ticks && (leb 12 ticks || not (has asked stage)))))
++          (not (eqb waiting 0) && leb 4 ticks && not (has asked stage))))
+       (not (has_straight_green stage sirens))
+ 
+ abbrev pub is_over : (stage phase ticks waiting asked sirens : ℕ) → Bool

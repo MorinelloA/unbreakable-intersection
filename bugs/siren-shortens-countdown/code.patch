@@ -1,0 +1,11 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -128,7 +128,7 @@ fn is_over(stage: u32, phase: u32, ticks: u32, waiting: u32, asked: u32, sirens:
+ {
+     match phase {
+         GO => is_go_over(stage, ticks, waiting, asked, sirens),
+-        CLEARING => ticks >= clearing_ticks(stage),
++        CLEARING => ticks >= if stage == WALK && sirens != 0 { 4 } else { clearing_ticks(stage) },
+         _ => ticks >= all_red_ticks(stage),
+     }
+ }

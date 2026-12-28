@@ -1,0 +1,11 @@
+--- a/prover/controller/src/lib.rt
++++ b/prover/controller/src/lib.rt
+@@ -172,7 +172,7 @@ fn clearing_ticks(stage: u32) -> u32
+ fn all_red_ticks(stage: u32) -> u32
+     ensures value { result ≡ specs.all_red_ticks stage }
+ {
+-    if stage == RESTART { 10 } else { 2 }
++    if stage == RESTART { 9 } else { 2 }
+ }
+ 
+ /// What follows all red: a siren's stage, or else the next request's, or else more all red.

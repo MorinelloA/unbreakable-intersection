@@ -1,0 +1,62 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: ebc7d9de-a894-4659-a5a2-d503161c0055
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types differ only where one has `next stage 1 ticks last (remember stage 1 waiting asked) asked sirens` (expected), right after `Move stage 1 ticks (`
+   --> controller/lemmas/Moves.antt:153:5
+    |
+153 |     so (leb (clearing_ticks stage) ticks) refl
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked))`
+      (found)
+      computed as far as they go, the two types differ only where one has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks) || not (is_eq (compare stage 4)) && not (is_eq (compare sirens 0))`
+      (expected) and the other has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks)` (found)
+      expected type `Move stage 1 ticks (next stage 1 ticks last (remember stage 1 waiting asked) asked sirens)`
+      but this has type `Move stage 1 ticks (cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+error: as printed, the two types differ only where one has `next stage 1 ticks last (remember stage 1 waiting asked) asked 0` (expected), right after `Closer stage 1 ticks last request (`
+   --> controller/lemmas/Served.antt:100:5
+    |
+100 |     so (leb (clearing_ticks stage) ticks) refl
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked))`
+      (found)
+      computed as far as they go, the two types differ only where one has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks) || not (is_eq (compare stage 4)) && false`
+      (expected) and the other has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks)` (found), in 23 places
+      expected type `Closer stage 1 ticks last request (next stage 1 ticks last (remember stage 1 waiting asked) asked 0)`
+      but this has type `Closer stage 1 ticks last request (cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+error: as printed, the two types differ only where one has `next stage 1 ticks last (remember stage 1 waiting asked) asked sirens` (expected), right after `Nearer arm stage 1 ticks (`
+   --> controller/lemmas/Served.antt:341:5
+    |
+341 |     so (leb (clearing_ticks stage) ticks) refl
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      and the other has `cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked))`
+      (found)
+      computed as far as they go, the two types differ only where one has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks) || not (is_eq (compare stage 4)) && not (is_eq (compare sirens 0))`
+      (expected) and the other has `is_le (compare (cond {A = ℕ} (is_eq (compare stage 4)) 8 3) ticks)` (found), in 34 places
+      expected type `Nearer arm stage 1 ticks (next stage 1 ticks last (remember stage 1 waiting asked) asked sirens)`
+      but this has type `Nearer arm stage 1 ticks (cond (leb (clearing_ticks stage) ticks) (pack stage 2 1 last (remember stage 1 waiting asked)) (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))`
+      (to paste this, add: from Prim.Native.Nat use compare; from native.Bool use is_eq, is_le)
+
+found 3 errors
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.622s, Critical Path: 4.32s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

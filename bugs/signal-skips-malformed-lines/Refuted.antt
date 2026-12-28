@@ -1,0 +1,16 @@
+-- The input is a line with just a `2`, and it exits with 0.
+
+from Rattle.signal.crate.proofs.OneReading use length_text
+from Rattle.signal.specs use Exits, text_of
+from Rattle.std.specs.System.Io use Exchange, bytes_in
+from native.List use length, length-append
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+
+refuted : (calls : List Exchange) → bytes_in 0 calls ≡ [ 50, 10 ] → Exits 0 calls → ⊥
+refuted calls read (inl (_, (_, (inputs, (answers, _))))) =
+    absurd
+      (omega only (ap length (sym read ∙ answers.has_read), length-append (text_of inputs) [], length_text inputs))
+refuted _ _ (inr (inl (is, _))) = absurd (omega only is)
+refuted _ _ (inr (inr (is, _))) = absurd (omega only is)

@@ -1,0 +1,104 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 4980a25c-014b-4f0e-9724-ad67c3a20ea4
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Loading: 0 packages loaded
+    currently loading: signal
+Analyzing: target //signal:signal (1 packages loaded)
+Analyzing: target //signal:signal (3 packages loaded)
+Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
+Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
+
+Analyzing: target //signal:signal (30 packages loaded, 499 targets configured)
+
+Analyzing: target //signal:signal (49 packages loaded, 1423 targets configured)
+
+Analyzing: target //signal:signal (54 packages loaded, 3952 targets configured)
+
+Analyzing: target //signal:signal (54 packages loaded, 4519 targets configured)
+
+Analyzing: target //signal:signal (54 packages loaded, 4519 targets configured)
+
+Analyzing: target //signal:signal (61 packages loaded, 4521 targets configured)
+
+Analyzing: target //signal:signal (71 packages loaded, 4521 targets configured)
+
+Analyzing: target //signal:signal (110 packages loaded, 4521 targets configured)
+
+Analyzing: target //signal:signal (118 packages loaded, 4565 targets configured)
+
+Analyzing: target //signal:signal (132 packages loaded, 4737 targets configured)
+
+Analyzing: target //signal:signal (142 packages loaded, 6293 targets configured)
+
+Analyzing: target //signal:signal (158 packages loaded, 7731 targets configured)
+
+Analyzing: target //signal:signal (165 packages loaded, 8018 targets configured)
+
+Analyzing: target //signal:signal (175 packages loaded, 8181 targets configured)
+
+INFO: Analyzed target //signal:signal (175 packages loaded, 8320 targets configured).
+[1 / 1] no actions running
+[4 / 65] [Prepa] Action external/rattle+/bazel/compiler_logic.hashes ... (2 actions, 0 running)
+[10 / 65] [Prepa] Action external/rattle+/bazel/linux_logic.hashes ... (8 actions, 0 running)
+[26 / 65] Checking the logic of @rattle//bazel:checked_logic; 0s disk-cache
+[27 / 65] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
+[28 / 65] Checking the logic of @rattle//bazel:checked_linux_logic; 1s disk-cache ... (2 actions, 0 running)
+[29 / 65] Checking the contracts of @rattle//library/core:core; 2s disk-cache
+[30 / 65] [Prepa] Checking the contracts of @rattle//library/global:global
+[35 / 65] [Sched] Checking the contracts of //controller:controller; Downloading external/rattle+/bazel/checked_logic/RattleChecker.Proofs.Steps.Slices.oantt ... (6 actions, 0 running)
+[35 / 65] [Sched] Checking the contracts of //controller:controller ... (6 actions, 0 running)
+[36 / 65] [Sched] Checking the contracts of //controller:controller ... (8 actions, 0 running)
+[36 / 65] [Sched] Checking the contracts of //controller:controller; 4s ... (8 actions, 0 running)
+[36 / 65] Checking the theorem of //controller:controller.tests; 0s disk-cache, processwrapper-sandbox ... (8 actions, 2 running)
+[37 / 65] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (7 actions, 1 running)
+[38 / 65] Checking the contracts of //controller:controller; 3s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[39 / 65] Checking the theorem of @rattle//library/core:core; 12s disk-cache ... (6 actions, 0 running)
+[41 / 65] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
+[42 / 65] Checking the theorem of //controller:controller; 2s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[43 / 65] Checking the theorem of //controller:controller; 3s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[46 / 65] Checking the theorem of //controller:controller; 5s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[47 / 65] Checking the theorem of //controller:controller; 6s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[48 / 65] Checking the theorem of @rattle//library/core:core; 20s disk-cache ... (4 actions, 0 running)
+[49 / 65] Checking the typing of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
+[50 / 65] Checking the typing of //controller:controller; 3s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
+[51 / 65] Checking the theorem of @rattle//library/core:core; 24s disk-cache ... (4 actions, 0 running)
+[51 / 65] Checking the theorem of @rattle//library/core:core; 26s disk-cache ... (4 actions, 0 running)
+[51 / 65] Checking the theorem of @rattle//library/core:core; 27s disk-cache ... (4 actions, 0 running)
+[51 / 65] Checking the theorem of @rattle//library/core:core; 34s disk-cache ... (4 actions, 0 running)
+[52 / 65] Checking the theorem of @rattle//library/core:core; 40s disk-cache ... (4 actions, 0 running)
+[53 / 65] Checking the theorem of @rattle//library/core:core; 41s disk-cache ... (3 actions, 0 running)
+[53 / 65] Checking the theorem of @rattle//library/core:core; 52s disk-cache ... (3 actions, 0 running)
+[54 / 65] Checking the theorem of @rattle//library/core:core; 53s disk-cache ... (5 actions, 0 running)
+[54 / 65] Checking the theorem of @rattle//library/core:core; 64s disk-cache ... (5 actions, 0 running)
+[54 / 65] Checking the theorem of //signal:signal.tests; 0s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
+[54 / 65] Checking the theorem of //signal:signal.tests; 1s disk-cache, processwrapper-sandbox ... (5 actions, 2 running)
+[54 / 65] Checking the theorem of //signal:signal.tests; 3s disk-cache, processwrapper-sandbox ... (5 actions, 2 running)
+[55 / 65] Checking the theorem of //signal:signal; 14s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[55 / 65] Checking the theorem of //signal:signal; 16s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[55 / 65] Checking the theorem of //signal:signal; 21s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[55 / 65] Checking the theorem of //signal:signal; 25s disk-cache, processwrapper-sandbox ... (4 actions, 1 running)
+[56 / 65] Checking the theorem of @rattle//library/core:core; 140s disk-cache ... (3 actions, 0 running)
+[57 / 65] Checking the theorem of @rattle//library/core:core; 145s disk-cache ... (3 actions, 0 running)
+[58 / 65] Checking the theorem of @rattle//library/core:core; 146s disk-cache ... (2 actions, 0 running)
+[58 / 65] Checking the theorem of @rattle//library/core:core; 156s disk-cache ... (2 actions, 0 running)
+[58 / 65] Checking the theorem of @rattle//library/core:core; 186s disk-cache ... (2 actions, 0 running)
+[59 / 65] Checking the theorem of @rattle//library/std:std; 159s disk-cache ... (2 actions, 0 running)
+[60 / 65] Checking the theorem of @rattle//library/std:std; 160s disk-cache
+[61 / 65] [Prepa] Checking the typing of @rattle//library/std:std
+[62 / 65] [Sched] Checking the verdict of //signal:signal; Downloading external/rattle+/bazel/checked_linux_logic/carried/RattleTypes.Rules.Held.rests
+[62 / 65] [Sched] Checking the verdict of //signal:signal; Downloading external/rattle+/library/core/core.theorem
+[62 / 65] [Sched] Checking the verdict of //signal:signal; Downloading external/rattle+/library/core/core.theorem; 10s
+[62 / 65] Checking the verdict of //signal:signal; 0s disk-cache, processwrapper-sandbox
+[63 / 65] [Prepa] RattlePublish signal/signal
+INFO: Found 1 target...
+Target //signal:signal up-to-date:
+  bazel-bin/signal/signal
+INFO: Elapsed time: 297.743s, Critical Path: 266.14s
+INFO: 65 processes: 49 disk cache hit, 5 internal, 11 processwrapper-sandbox.
+INFO: Build completed successfully, 65 total actions
+rattle-check: OK: every proof obligation was discharged.

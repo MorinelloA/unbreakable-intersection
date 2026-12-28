@@ -1,0 +1,31 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 1de31b6b-754c-40eb-bddb-f24053ce1766
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list the fact that is missing, such as a lemma at its arguments; or call `grind`, which looks for one; list the hypothesis that the call needs, or take `only` out
+   --> controller/lemmas/Moves.antt:309:48
+    |
+309 |           from_all_red = λ _. inr (h.phase_is, grind_qf only e);
+    |                                                ^^^^^^^^^^^^^^^
+      under `only` the hypotheses are just those that the goal binds: `grind_qf` finds no proof from the facts alone. As far as they tell, the goal fails, where it asks for `2 ≤ ticks`, at `ticks` = `1`, `eqb stage 9` = `false`, `all_red_ticks stage` = `1`, `compare (all_red_ticks stage) ticks` = `eq`, `leb (all_red_ticks stage) ticks` = `true`
+      (to paste this, add: from Prim.Native.Nat use compare, eq)
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.923s, Critical Path: 5.01s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

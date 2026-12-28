@@ -1,0 +1,9 @@
+-- A siren on N, and then one on E instead. N's straight light goes from green to red.
+
+from Prim.Native.Nat use ◌<◌
+from Rattle.controller.specs use Follows, NoShortcuts, history, start
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr
+
+refuted : NoShortcuts (history start [ 64, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]) → ⊥
+refuted (now, _) = elim ((now 0 omega).after_green omega) [ | inl is ↦ absurd (omega only is) | inr is ↦ absurd (omega only is) ]

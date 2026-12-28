@@ -1,0 +1,8 @@
+-- A car that comes on the ninth tick gets its green on the tenth.
+
+from Rattle.controller.specs use StartsRed, history, start
+from std.Bool use false≢true
+from std.List use [], ◌∷◌
+
+refuted : StartsRed (history start) → ⊥
+refuted starts_red = false≢true (starts_red [ 1, 0, 0, 0, 0, 0, 0, 0, 0 ] omega)

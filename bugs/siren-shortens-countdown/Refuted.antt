@@ -1,0 +1,8 @@
+-- A siren comes during WALK, stops, and comes again. N's crosswalk counts down for four ticks.
+
+from Prim.Native.Nat use ◌<◌
+from Rattle.controller.specs use Follows, NoShortcuts, history, start
+from std.List use [], ◌∷◌
+
+refuted : NoShortcuts (history start [ 32, 0, 0, 0, 32, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]) → ⊥
+refuted (now, _) = absurd (omega only ((now 2 omega).in_yellow omega omega))

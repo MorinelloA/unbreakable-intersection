@@ -1,0 +1,32 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 30924336-bfe6-4880-a121-2b121b68719c
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the contracts of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `length earlier` = 8, `after start earlier` = 61760, `stage_of (after start earlier)` = 9, `after start earlier % 6240` = 5600, `after start earlier / 2080` = 29, `after start earlier % 2080` = 1440, `after start earlier / 2080 / 3` = 9, `phase_of (after start earlier)` = 2, and others: 13 in all, 10 of them at 0. It read 5 hypotheses about numbers, 3 of them from the fields of hypotheses that are records. It passed over 3 in reach that it does not read. Of what it read, 1 fact(s) are what lemmas of the list, or hypotheses that are functions, say of its atoms. A lemma of the list, or a hypothesis that is a function, fits an atom and was not taken there, since `omega` did not prove its premise: `phase_of (after start earlier) ≡ 1`, `phase_of (after start earlier) ≡ 0`, `ticks_of (after start earlier) < all_red_ticks (stage_of (after start earlier))`.
+   --> controller/lemmas/Shortcuts.antt:165:31
+    |
+165 |       rw (before.0, before.2) omega in
+    |                               ^^^^^
+      A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors; `omega` takes `step (after start earlier) input` for an unknown number, and does not try each value of `(elim (elim (Prim.Native.Nat.compare (suc (after start earlier)) 62400) as (λ x. Bool) [ Prim.Native.Nat.lt ↦ true | …`: call `grind` with
+        the same list, which does; if `valid (step (after start earlier) input) ≡ true` is needed, list by its name a lemma from such an equation to `≤`, `<`, `≡` or `≢` between numbers: `omega` does not read the equation, and takes such a lemma as a rule; to give `omega` a list here, put the call in parentheses, `(omega …)`
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15 Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle contracts --crate-name controller --library-crates core --output bazel-out/k8-fastbuild/bin/controller/controller.contracts --threads 12 ... (remaining 114 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+INFO: Elapsed time: 5.938s, Critical Path: 5.33s
+INFO: 3 processes: 4 action cache hit, 2 internal, 1 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

@@ -1,0 +1,8 @@
+-- A car on N/S left gets its green, and then a siren comes. N's left arrow is yellow for one tick.
+
+from Prim.Native.Nat use ◌<◌
+from Rattle.controller.specs use Follows, NoShortcuts, history, start
+from std.List use [], ◌∷◌
+
+refuted : NoShortcuts (history start [ 32, 32, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]) → ⊥
+refuted (now, _) = absurd (omega only ((now 1 omega).in_yellow omega omega))

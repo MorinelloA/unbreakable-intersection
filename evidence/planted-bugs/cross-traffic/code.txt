@@ -1,0 +1,95 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 9633500d-64b7-4f69-95b9-2f0ec45b168d
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
+[19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
+[20 / 22] checking cached actions
+[20 / 22] Checking the theorem of //controller:controller; 0s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `lights` has goals that its tactic doesn't prove
+  --> controller/src/lib.rt:96:1
+   |
+96 | fn lights(stage: u32) -> u32
+   | ^
+      this-call : ThisCall
+      args : { stage : ℕ; }
+      ranges : { stage : args.stage < (2 ^ 32); }
+      in_0 : { is : args.stage ≡ 0; }
+      -- no longer known: in_0
+      in_1 : { is : args.stage ≡ 1; }
+      -- no longer known: in_1
+      in_2 : { is : args.stage ≡ 2; }
+      -- no longer known: in_2
+      in_3 : { is : args.stage ≡ 3; }
+      -- no longer known: in_3
+      in_4 : { is : args.stage ≡ 4; }
+      -- no longer known: in_4
+      in_5 : { is : args.stage ≡ 5; }
+      -- no longer known: in_5
+      in_6 : { is : args.stage ≡ 6; }
+      -- no longer known: in_6
+      in_7 : { is : args.stage ≡ 7; }
+      -- no longer known: in_7
+      in_8 : { is : args.stage ≡ 8; }
+      -- no longer known: in_8
+      match-stage : { value : ℕ; branch :
+      | inl way
+        in_0 : { is : args.stage ≡ 0; }
+        value-is : match-stage.value ≡ 4 * (1 + 4096)
+      | inr (inl way)
+        in_1 : { is : args.stage ≡ 1; }
+        value-is : match-stage.value ≡ ((1 + 4096) + 64) + 262144
+      | inr (inr (inl way))
+        in_2 : { is : args.stage ≡ 2; }
+        value-is : match-stage.value ≡ 4 * (64 + 262144)
+      | inr (inr (inr (inl way)))
+        in_3 : { is : args.stage ≡ 3; }
+        value-is : match-stage.value ≡ 64 + 262144
+      | inr (inr (inr (inr (inl way))))
+        in_4 : { is : args.stage ≡ 4; }
+        value-is : match-stage.value ≡ 16 * (((1 + 64) + 4096) + 262144)
+      | inr (inr (inr (inr (inr (inl way)))))
+        in_5 : { is : args.stage ≡ 5; }
+        value-is : match-stage.value ≡ 1 + (4 * 1)
+      | inr (inr (inr (inr (inr (inr (inl way))))))
+        in_6 : { is : args.stage ≡ 6; }
+        value-is : match-stage.value ≡ 64 + (4 * 64)
+      | inr (inr (inr (inr (inr (inr (inr (inl way)))))))
+        in_7 : { is : args.stage ≡ 7; }
+        value-is : match-stage.value ≡ 4096 + (4 * 4096)
+      | inr (inr (inr (inr (inr (inr (inr (inr (inl way))))))))
+        in_8 : { is : args.stage ≡ 8; }
+        value-is : match-stage.value ≡ 262144 + (4 * 262144)
+      | inr (inr (inr (inr (inr (inr (inr (inr (inr way))))))))
+        in_default : { is : IsNoneOf (int_sort u32) (0 ∷ (1 ∷ (2 ∷ (3 ∷ (4 ∷ (5 ∷ (6 ∷ (7 ∷ (8 ∷ []))))))))) args.stage; }
+        value-is : match-stage.value ≡ 0
+      }
+      ranges-match-stage : { value : match-stage.value < (2 ^ 32); }
+    goal returns, line 110 : ⟦result ≡ specs.lights stage⟧ where stage = args.stage, result = match-stage.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.controller.crate.contracts.lights-ensures-value {𝓁} record {} known.this-call known.args.stage known.match-stage.value`
+      -- at `Rattle.controller.specs.Signal.lights known.args.stage` = `4097`, `known.match-stage.value` = `266305`, `known.args.stage` = `1`, `Prim.Native.Nat.compare known.args.stage 0` = `Prim.Native.Nat.gt`, `native.Bool.eqb known.args.stage 0` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.stage 1` = `Prim.Native.Nat.eq`, `native.Bool.eqb known.args.stage 1` = `std.Bool.true`,
+      -- `Prim.Native.Nat.compare known.args.stage 2` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.stage 2` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.stage 3` = `Prim.Native.Nat.lt`, `native.Bool.eqb known.args.stage 3` = `std.Bool.false`, `Prim.Native.Nat.compare known.args.stage 4` = `Prim.Native.Nat.lt`, and 17 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.controller.crate.needs use lights-returns-goal
+      pub lights-returns {𝓁} : lights-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      lights-returns known = grind_qf
+
+found 1 error
+Target //controller:controller failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 12.800s, Critical Path: 12.08s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

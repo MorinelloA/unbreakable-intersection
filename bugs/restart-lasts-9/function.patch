@@ -1,0 +1,11 @@
+--- a/prover/controller/specs/Signal.antt
++++ b/prover/controller/specs/Signal.antt
+@@ -41,7 +41,7 @@ abbrev pub clearing_ticks : (stage : ℕ) → ℕ
+ clearing_ticks stage = cond (eqb stage 4) 8 3
+ 
+ abbrev pub all_red_ticks : (stage : ℕ) → ℕ
+-all_red_ticks stage = cond (eqb stage 9) 10 2
++all_red_ticks stage = cond (eqb stage 9) 9 2
+ 
+ abbrev pub longest : (stage phase : ℕ) → ℕ
+ longest stage phase =

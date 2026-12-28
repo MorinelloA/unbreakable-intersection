@@ -1,0 +1,13 @@
+--- a/prover/controller/specs/Signal.antt
++++ b/prover/controller/specs/Signal.antt
+@@ -99,7 +99,9 @@ is_go_over stage ticks waiting asked sirens =
+ abbrev pub is_over : (stage phase ticks waiting asked sirens : ℕ) → Bool
+ is_over stage phase ticks waiting asked sirens =
+     cond (eqb phase 0) (is_go_over stage ticks waiting asked sirens)
+-      (cond (eqb phase 1) (leb (clearing_ticks stage) ticks) (leb (all_red_ticks stage) ticks))
++      (cond (eqb phase 1)
++        (leb (clearing_ticks stage) ticks || (not (eqb stage 4) && not (eqb sirens 0)))
++        (leb (all_red_ticks stage) ticks))
+ 
+ abbrev pub first_siren : (sirens : ℕ) → ℕ
+ first_siren sirens = cond (has sirens 0) 0 (cond (has sirens 1) 1 (cond (has sirens 2) 2 3))
