@@ -25,6 +25,7 @@
     "tools",
     "vitest.config.mjs",
     "vitest.mutation.config.mjs",
-    "playwright.config.mjs"
+    "playwright.config.mjs",
+    "playwright.live.config.mjs"
   ]
 }

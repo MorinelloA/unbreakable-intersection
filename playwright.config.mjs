@@ -1,11 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Runs against the built page in all three browser engines, at the size of a phone and of a desktop.
-//
-// Set BASE_URL to test a copy that's already being served, such as the live page. It must end with a slash:
-// the tests open "./".
-const { BASE_URL: served } = process.env;
-const PORT = 4174;
+const PAGE = "http://localhost:4174/intersection/";
 
 /** Tests that would do exactly the same at any size run at one. */
 const ONCE = /@once/;
@@ -18,7 +14,7 @@ export default defineConfig({
   workers: "50%",
   timeout: 60_000,
   reporter: [["list"]],
-  use: { baseURL: served ?? `http://localhost:${PORT}/intersection/` },
+  use: { baseURL: PAGE },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "speed.spec.mjs" },
     { name: "firefox", use: { ...devices["Desktop Firefox"] }, testIgnore: "speed.spec.mjs" },
@@ -39,21 +35,20 @@ export default defineConfig({
       ...{ testIgnore: "speed.spec.mjs", grepInvert: ONCE },
     },
     {
-      // It measures time, so it runs when the others are done.
+      // It measures time, so nothing else may run beside it.
       name: "speed",
       use: { ...devices["Pixel 7"] },
       testMatch: "speed.spec.mjs",
-      dependencies: ["chromium", "firefox", "webkit"],
+      dependencies: [
+        ...["chromium", "firefox", "webkit"],
+        ...["chromium-phone", "firefox-phone", "webkit-phone"],
+      ],
     },
   ],
-  ...(served
-    ? {}
-    : {
-        webServer: {
-          command: `npm run build && npx wrangler dev --port ${PORT}`,
-          url: `http://localhost:${PORT}/intersection/`,
-          reuseExistingServer: false,
-          timeout: 60_000,
-        },
-      }),
+  webServer: {
+    command: "npm run build && npx wrangler dev --port 4174",
+    url: PAGE,
+    reuseExistingServer: false,
+    timeout: 60_000,
+  },
 });
