@@ -122,11 +122,12 @@ svg {
   background: var(--ink);
   color: var(--stage);
   font-weight: 600;
-  transform: translateY(-200%);
+  /* Cut to nothing and not moved off the top, or a picture of the whole page would show it. */
+  clip-path: inset(50%);
 }
 
 .skip:focus {
-  transform: none;
+  clip-path: none;
 }
 
 .top {

@@ -125,6 +125,22 @@ test("works from the keyboard alone, and always shows where it is", async ({ pag
   await expect(status(page)).toHaveText(/^A car is coming from the east\./);
 });
 
+test("shows the link past the top of the page only to someone who tabs to it", async ({ page }) => {
+  await open(page);
+  const link = page.getByRole("link", { name: "Skip to the intersection" });
+  const isOnTop = () =>
+    link.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2) === element;
+    });
+  expect(await isOnTop()).toBe(false);
+  await link.focus();
+  expect(await isOnTop()).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#board$/);
+  await expect(page.locator("#board")).toBeInViewport();
+});
+
 test("keeps still for someone who asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
