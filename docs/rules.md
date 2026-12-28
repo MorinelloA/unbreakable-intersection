@@ -72,6 +72,7 @@ Only one stage runs at a time, and each goes through three intervals:
 - Sirens aren't remembered. Only the ones on right now count.
 - A stage's request clears when its Go starts, which also makes it the last one served. Siren stages do neither.
 - Restart's tenth tick decides like the end of All red. If nothing waits, it stays all red.
+- A request registers at the end of the tick that it arrives on, so the 75 and 77 ticks in D start with the next one. A siren's 11 start with the tick that it comes on in.
 
 ## What must hold
 

@@ -78,9 +78,10 @@ NoShortcuts [] = Unit
 NoShortcuts (now ∷ earlier) =
     ((light : ℕ) → light < 12 → Follows light (color now light) earlier) × NoShortcuts earlier
 
--- For the rest, `shows` gives what the lights showed on each tick, for a list of inputs. Both lists have the
--- latest first. The one that it gives is one longer, since the lights also show something before any input.
--- `later ++ inputs` is a run that goes on: first `inputs`, and then `later`.
+-- For the rest, `shows` gives what the lights showed on each tick, for a list of inputs. In the contracts it's
+-- `history` from `Signal.antt`, which runs the functions that the code is proved to compute. Both lists have
+-- the latest first. The one that it gives is one longer, since the lights also show something before any
+-- input. `later ++ inputs` is a run that goes on: first `inputs`, and then `later`.
 
 abbrev pub always : (test : ℕ → Bool) → List ℕ → Bool
 always test [] = true
@@ -91,7 +92,7 @@ abbrev pub one_of : (count : ℕ) (test : ℕ → Bool) → List ℕ → Bool
 one_of (suc count) test (lamps ∷ earlier) = test lamps || one_of count test earlier
 one_of _ _ _ = false
 
--- C. The restart lasts 10 ticks. Whatever comes in, every light is red on each of them.
+-- C. A run starts with 10 ticks of all red, whatever comes in.
 abbrev pub StartsRed : (shows : List ℕ → List ℕ) → Type 0
 StartsRed shows =
     (inputs : List ℕ) → length inputs < 10 → always (λ lamps. eqb lamps 0) (shows inputs) ≡ true
@@ -125,7 +126,8 @@ waits request (input ∷ inputs) (now ∷ before ∷ showed) =
 waits request _ _ = false
 
 -- D. Nobody is forgotten. After any inputs at all, if a request waits and no siren is on, a car gets its
--- green within 75 ticks, and a walker gets WALK within 77.
+-- green within the next 75 ticks, and a walker gets WALK within the next 77. The first of those is the tick
+-- after the request came in.
 abbrev pub ServesRequests : (shows : List ℕ → List ℕ) → Type 0
 ServesRequests shows =
     (request : ℕ) (inputs later : List ℕ)
@@ -135,7 +137,8 @@ ServesRequests shows =
     → length later ≡ cond (eqb request 4) 77 75
     → one_of (length later) (is_served request) (shows (later ++ inputs)) ≡ true
 
--- And a siren that stays on, with no other, gets a green for its arm's straight light within 11.
+-- And a siren that stays on, with no other, gets a green for its arm's straight light within 11 ticks. The
+-- first of those is the one that it came on in.
 abbrev pub ServesSirens : (shows : List ℕ → List ℕ) → Type 0
 ServesSirens shows =
     (arm : ℕ) (inputs later : List ℕ)

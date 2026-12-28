@@ -22,7 +22,8 @@ stage_of state = state / 6240
 abbrev pub phase_of : (state : ℕ) → ℕ
 phase_of state = state / 2080 % 3
 
--- For how many ticks the phase has lasted, with this one. A Go stops counting at 12.
+-- For how many ticks the phase has lasted, with this one. The count stops where more wouldn't matter: at 12
+-- in Go, and once All red may end.
 abbrev pub ticks_of : (state : ℕ) → ℕ
 ticks_of state = state / 160 % 13
 

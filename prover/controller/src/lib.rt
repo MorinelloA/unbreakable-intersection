@@ -7,6 +7,7 @@
 //! terms of the lights alone. `specs/Signal.antt` says what each function computes.
 
 #![targets("x86_64-linux")]
+// Whatever a function here is given, it never panics and always finishes. That's proved too.
 #![total]
 
 // The stages. The first five each serve the request with the same number, and take turns in this order.
@@ -38,7 +39,8 @@ const CROSSWALK: u32 = 16;
 const STATES: u32 = 62400;
 
 /// The first of the restart's ten ticks. The rest says what the lights show on any run from here, whatever
-/// comes in and however long it goes on.
+/// comes in and however long it goes on. `specs.history` is that run, and the `value` contracts of `step` and
+/// `lamps` say that they compute each tick of it.
 pub fn start() -> u32
     ensures value { result ≡ specs.start }
     ensures starts_red { specs.StartsRed (specs.history result) }
