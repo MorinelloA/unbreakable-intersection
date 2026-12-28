@@ -4,7 +4,7 @@ Read this first, then `plan.md`. Update it at the end of each phase.
 
 ## Now
 
-**Publishing.** Everything is built, checked and reviewed. `docs/runbook.md` has the steps that are left, in order: push, publish the release, turn on "Verify it yourself", deploy, check the live page.
+**Published on December 28, 2026.** The page is at [tonyt908.com/intersection](https://tonyt908.com/intersection/), and the download is [signal 1.0.0](https://github.com/MorinelloA/unbreakable-intersection/releases/tag/v1.0.0). `docs/runbook.md` says how to publish a change and how to undo one.
 
 The proofs were reviewed on December 28, 2026. The twin got a narrower bug in that review, because the ordinary tests caught its first one. `docs/twin.md` has the story.
 
@@ -24,6 +24,7 @@ The proofs were reviewed on December 28, 2026. The twin got a narrower bug in th
 | 8. Check the page                       | Done, December 28, 2026 |
 | 9. The release folder                   | Done, December 28, 2026 |
 | Checkpoint: review the page and release | Done, December 28, 2026 |
+| Publish the repo, the release, the page | Done, December 28, 2026 |
 
 ## What's proved
 
