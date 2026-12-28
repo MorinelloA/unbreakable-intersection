@@ -23,15 +23,22 @@ const POLICY = [
   ...["base-uri", "form-action", "frame-ancestors"].map((kind) => `${kind} 'none'`),
 ].join("; ");
 
-// Cloudflare adds a script that counts visitors to pages it may transform, so the page says it may not. That
-// also turns off compression, so the other files don't say it.
+const CACHE = "Cache-Control: public, max-age=0, must-revalidate";
+
+/** The kinds of file that gain from compression. */
+const COMPRESSED = ["mjs", "css", "wasm"]
+  .map((kind) => `/${BASE}/*.${kind}\n  ! Cache-Control\n  ${CACHE}\n`)
+  .join("");
+
+// Cloudflare adds a script that counts visitors to any HTML it may transform, so everything here says it may not.
+// That covers addresses that don't exist, which get a page too. It also turns off compression, so the files that
+// gain from that take it back.
 const HEADERS = `/${BASE}/*
   Content-Security-Policy: ${POLICY}
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-/${BASE}/
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-`;
+  ${CACHE}, no-transform
+${COMPRESSED}`;
 
 /**
  * Puts the new page where the old one was. Windows can refuse that for a moment, while another program has one of

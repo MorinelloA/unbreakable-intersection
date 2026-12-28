@@ -201,14 +201,22 @@ test("the server sends the right headers and addresses @once", async ({ request 
   const html = await request.get("./");
   expect(html.headers()["content-security-policy"]).toContain("default-src 'none'");
   expect(html.headers()["x-content-type-options"]).toBe("nosniff");
-  // This keeps Cloudflare from adding its visitor counter. It would also turn off compression elsewhere.
-  expect(html.headers()["cache-control"]).toContain("no-transform");
   const module = await request.get("./app/main.mjs");
   expect(module.headers()["content-type"]).toContain("text/javascript");
-  expect(module.headers()["cache-control"]).not.toContain("no-transform");
   const short = await request.get("../intersection");
   expect(short.url()).toMatch(/\/intersection\/$/);
   expect(await short.text()).toBe(await html.text());
+});
+
+test("Cloudflare may not add to any page, and may compress the rest @once", async ({ request }) => {
+  /** @param {string} address */
+  const cacheControl = async (address) => (await request.get(address)).headers()["cache-control"];
+  for (const page of ["./", "./nothing/here"]) {
+    expect(await cacheControl(page), page).toContain("no-transform");
+  }
+  for (const file of ["./app/main.mjs", "./page.css", "./engines/proved.wasm"]) {
+    expect(await cacheControl(file), file).toBe("public, max-age=0, must-revalidate");
+  }
 });
 
 test.describe("an address that doesn't exist", () => {
