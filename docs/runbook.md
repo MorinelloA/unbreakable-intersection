@@ -16,8 +16,8 @@ To try it on a phone, run `npm run preview -- --ip 0.0.0.0`. On the same Wi-Fi, 
 
 ## Check a change
 
-1. `npm run check` after every step. It takes about half a minute.
-2. `npm run check:full` before a release or a deploy. It takes about five minutes and needs Docker. On top of the first one it runs the scanners, 24 simulated hours of traffic on each controller, small changes to the checker and the crash test, most of which the tests have to notice, and the page in three browsers.
+1. `npm run check` after every step. It takes less than a minute.
+2. `npm run check:full` before a release or a deploy. It takes about four minutes and needs Docker. On top of the first one it runs the scanners, 24 simulated hours of traffic on each controller, small changes to the checker and the crash test, most of which the tests have to notice, and the page in three browsers.
 
 If `scan` fails to start, Docker isn't running.
 
