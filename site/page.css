@@ -1,0 +1,913 @@
+/* Dressed like tonyt908.com: a dark stage and one typeface, Mona Sans, from condensed and black to wide.
+   The toys bring the color. app/scene/colors.mjs has the same list for the canvas. */
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("fonts/mona-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/* The same file, always condensed and black, for the words on the road. Not every browser can squeeze a
+   font on a canvas. */
+@font-face {
+  font-family: "Mona Sans Paint";
+  src: url("fonts/mona-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 900;
+  font-stretch: 75%;
+  font-display: block;
+}
+
+:root {
+  --stage: #0b0b0e;
+  --ink: #f3f1ec;
+  --muted: #a9a8a3;
+  --line: #3a3a42;
+  --panel: #16161b;
+  --red: #d7263d;
+  --red-dark: #8f1526;
+  --blue: #3f5de0;
+  --blue-dark: #263a94;
+  --yellow: #ffc845;
+  --paper-dark: #a3a099;
+  --font: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(1rem, 3vw, 2.75rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solid {
+  fill: currentcolor;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  z-index: 9;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--stage);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.top {
+  padding: 0 var(--gutter);
+}
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.top a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* The intersection and everything that goes with it ------------------------------------------------- */
+
+.play {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 var(--gutter);
+}
+
+h1 {
+  font-size: clamp(2.1rem, 9.7vw, 3.6rem);
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+}
+
+.intro p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* Two license plates say which controller is on, and how often each has crashed. */
+.plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  padding: 0.4rem 0.8rem 0.5rem;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.plate input {
+  position: absolute;
+  opacity: 0;
+}
+
+.plate-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plate-through {
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.plate-count {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.plate-count b {
+  font-size: 2.2rem;
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plate:has(input:checked) {
+  border-color: var(--stage);
+  box-shadow: 0 0 0 2px var(--ink);
+  color: var(--stage);
+}
+
+.plate-proved:has(input:checked) {
+  background: var(--ink);
+}
+
+.plate-twin:has(input:checked) {
+  background: var(--yellow);
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+
+.plate:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+/* The board. Its numbers are shares of the 60 meters that site/core/sim/roads.mjs lays out. */
+.board {
+  position: relative;
+  justify-self: center;
+  width: min(100%, max(18rem, 100svh - 25rem));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #1e5b4a;
+  container-type: inline-size;
+  touch-action: manipulation;
+}
+
+.board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arm {
+  position: absolute;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arm-0,
+.arm-2 {
+  left: 41.25%;
+  width: 17.5%;
+  height: 32%;
+  justify-content: center;
+}
+
+.arm-1,
+.arm-3 {
+  top: 41.25%;
+  width: 32%;
+  height: 17.5%;
+  align-items: center;
+}
+
+.arm-0 {
+  top: 0;
+  align-items: flex-start;
+}
+
+.arm-2 {
+  bottom: 0;
+  align-items: flex-end;
+}
+
+.arm-1 {
+  right: 0;
+  justify-content: flex-end;
+}
+
+.arm-3 {
+  left: 0;
+  justify-content: flex-start;
+}
+
+.arm:focus-visible {
+  outline-offset: -4px;
+}
+
+.arm:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* Cars come out from under these. */
+.tunnel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  background: var(--stage);
+  font-size: clamp(0.8rem, 3.2cqw, 1.3rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.arm-0 .tunnel,
+.arm-2 .tunnel {
+  width: 100%;
+  height: 7cqw;
+}
+
+.arm-1 .tunnel,
+.arm-3 .tunnel {
+  flex-direction: column;
+  width: 7cqw;
+  height: 100%;
+}
+
+.tunnel svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 4;
+}
+
+.full,
+[aria-disabled="true"] .open {
+  display: none;
+}
+
+[aria-disabled="true"] .full {
+  display: block;
+}
+
+.arm[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* Push buttons on the mat, like the ones on a toy. */
+.knob {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(2.75rem, 9.5cqw, 4rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2.5px solid var(--stage);
+  border-radius: 50%;
+  cursor: pointer;
+  translate: -50% -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knob svg {
+  width: 58%;
+  height: 58%;
+}
+
+.siren {
+  background: var(--blue);
+  box-shadow: 0 4px 0 var(--blue-dark);
+  color: #fff;
+}
+
+.walk {
+  background: var(--ink);
+  box-shadow: 0 4px 0 var(--paper-dark);
+  color: var(--stage);
+}
+
+.knob:active,
+.knob[aria-disabled="true"] {
+  translate: -50% calc(-50% + 3px);
+  box-shadow: none;
+}
+
+.knob[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Pressed in and lit for as long as its siren is on. */
+.siren[data-lit] {
+  background: #b9c7ff;
+  color: var(--stage);
+}
+
+.walk[aria-disabled="true"] {
+  background: var(--muted);
+}
+
+.siren[aria-disabled="true"]:not([data-lit]) {
+  background: var(--blue-dark);
+}
+
+.siren-0 {
+  left: 31.5%;
+  top: 8.5%;
+}
+
+.siren-1 {
+  left: 91.5%;
+  top: 31.5%;
+}
+
+.siren-2 {
+  left: 68.5%;
+  top: 91.5%;
+}
+
+.siren-3 {
+  left: 8.5%;
+  top: 68.5%;
+}
+
+.walk-0 {
+  left: 72.5%;
+  top: 27.5%;
+}
+
+.walk-1 {
+  left: 72.5%;
+  top: 72.5%;
+}
+
+.walk-2 {
+  left: 27.5%;
+  top: 72.5%;
+}
+
+.walk-3 {
+  left: 27.5%;
+  top: 27.5%;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: rgb(11 11 14 / 0.72);
+  text-align: center;
+}
+
+.cover[hidden] {
+  display: none;
+}
+
+/* A script that doesn't load can't say so. This shows up by itself, unless the page has started by then. */
+.stuck {
+  visibility: hidden;
+  animation: show-up 0s 6s forwards;
+}
+
+.cover[data-state="failed"] .stuck {
+  display: none;
+}
+
+@keyframes show-up {
+  to {
+    visibility: visible;
+  }
+}
+
+.status {
+  min-height: 3rem;
+  font-weight: 500;
+}
+
+/* Buttons under the board ---------------------------------------------------------------------------- */
+
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--stage);
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.everything {
+  min-height: 3.75rem;
+  border-radius: 1rem;
+  background: var(--red);
+  box-shadow: 0 5px 0 var(--red-dark);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-stretch: 75%;
+}
+
+.everything:active,
+.everything[aria-disabled="true"] {
+  box-shadow: none;
+  transform: translateY(5px);
+}
+
+.everything[aria-disabled="true"] {
+  background: var(--red-dark);
+  cursor: not-allowed;
+}
+
+.tool {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink);
+}
+
+.tool:hover {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.tool svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.playback {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pace {
+  display: flex;
+  flex: 1;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.pace label {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pace input {
+  position: absolute;
+  opacity: 0;
+}
+
+.pace label:has(input:checked) {
+  background: var(--ink);
+  color: var(--stage);
+  font-weight: 700;
+}
+
+.pace label:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 30rem) {
+  .playback .tool {
+    padding: 0 0.8rem;
+  }
+
+  .playback .tool span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Side by side on a wide screen, and on a phone that's on its side. */
+@media (min-width: 60rem), (min-width: 40rem) and (max-height: 35rem) {
+  .play {
+    grid-template-columns: minmax(17rem, 28rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 2.5rem;
+  }
+
+  .board {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: min(100%, max(18rem, 100svh - 6rem));
+  }
+}
+
+@media (min-width: 60rem) and (min-height: 35.01rem) {
+  h1 {
+    font-size: clamp(4rem, 7.1vw, 5.9rem);
+    line-height: 0.86;
+  }
+
+  .intro p {
+    margin-top: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .plates {
+    margin-top: 0.75rem;
+  }
+}
+
+/* On a small phone, everything down to the red button still fits on the screen. */
+@media (max-width: 30rem) and (max-height: 50rem), (min-width: 40rem) and (max-height: 35rem) {
+  .play {
+    gap: 0.5rem;
+  }
+
+  .intro p {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .plate {
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+  }
+
+  .plate-through {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .plate-count {
+    grid-column: 2;
+    justify-self: end;
+    font-size: 0.85rem;
+  }
+
+  .plate-count b {
+    font-size: 1.5rem;
+  }
+
+  .status {
+    min-height: 2.7rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .everything {
+    min-height: 3.5rem;
+  }
+}
+
+@media (max-width: 30rem) and (max-height: 50rem) {
+  .board {
+    width: min(100%, max(18rem, 100svh - 20.5rem));
+  }
+}
+
+@media (min-width: 40rem) and (max-height: 35rem) {
+  .board {
+    width: min(100%, max(18rem, 100svh - 3.5rem));
+  }
+}
+
+/* The rest of the page ------------------------------------------------------------------------------ */
+
+.part {
+  max-width: 76rem;
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  padding: 0 var(--gutter);
+}
+
+.part p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 1;
+}
+
+.part > * + * {
+  margin-top: 1rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 1.1;
+}
+
+pre {
+  max-width: 62ch;
+  margin-bottom: 0;
+  padding: 1rem 1.15rem;
+  border-radius: 0.7rem;
+  background: var(--panel);
+  font:
+    0.85rem/1.55 ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A changed line. If it's too long, the rest of it goes under its own start. */
+ins,
+del {
+  display: inline-block;
+  width: 100%;
+  padding-left: 2ch;
+  text-decoration: none;
+  text-indent: -2ch;
+}
+
+ins {
+  color: var(--yellow);
+}
+
+del {
+  color: var(--muted);
+}
+
+:not(pre) > code {
+  font:
+    0.92em ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+/* Text, with the code that it's about beside it if there's room. */
+.pair {
+  display: grid;
+  gap: 1rem 2.5rem;
+}
+
+@media (min-width: 60rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .pair > pre {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    max-width: none;
+  }
+
+  .part > .pair + .pair {
+    margin-top: 2.25rem;
+  }
+}
+
+/* One click selects all of it. */
+.command {
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 2.5rem 2rem;
+  margin-top: 1.75rem;
+}
+
+.lists > div {
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--ink);
+}
+
+.lists p {
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+.lists ul {
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.lists li + li {
+  margin-top: 0.8rem;
+}
+
+.lists + p {
+  margin-top: 2.25rem;
+}
+
+.foot {
+  padding-bottom: 3rem;
+}
+
+.foot p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* A small plate, in the color of the big one. */
+.tag {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 0.35em;
+  background: var(--ink);
+  color: var(--stage);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tag-twin {
+  background: var(--yellow);
+}
+
+/* What the check of every case found, on panels like the ones that hold code. */
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.verdict {
+  padding: 1.15rem;
+  border-radius: 0.7rem;
+  background: var(--panel);
+}
+
+.verdict .count {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.count b {
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict .count + p {
+  min-height: 6rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .knob {
+    transition: background-color 0.15s;
+  }
+}

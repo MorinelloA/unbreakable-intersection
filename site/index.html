@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unbreakable Intersection</title>
+    <meta
+      name="description"
+      content="A toy intersection to break. One of its two signal controllers was proved correct. The other has one small bug."
+    />
+    <meta name="theme-color" content="#0b0b0e" />
+    <link rel="canonical" href="https://tonyt908.com/intersection/" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tonyt908.com/intersection/" />
+    <meta property="og:title" content="Unbreakable Intersection" />
+    <meta
+      property="og:description"
+      content="Try to cause a crash. One controller was proved correct. Its twin has the same code and one small bug."
+    />
+    <meta property="og:image" content="https://tonyt908.com/intersection/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="fonts/mona-sans-latin-wdth-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="page.css" />
+    {{modules}}
+    <script type="module" src="app/main.mjs"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15" /></symbol>
+      <symbol id="i-no-entry" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-siren" viewBox="0 0 24 24">
+        <path d="M6 18v-5a6 6 0 0 1 12 0v5M4 20.5h16M12 2v2.2M3.6 5.4l1.6 1.6M20.4 5.4l-1.6 1.6" />
+      </symbol>
+      <symbol id="i-walker" viewBox="0 0 24 24">
+        <circle cx="13" cy="4" r="1.6" class="solid" />
+        <path d="M8 12.5 9.5 8.5 13 8l1.5 3 3 1.5M12.5 8l-1 6.5 3 3 1 4M11.5 14.5 10 18l-2.5 3.5" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" class="solid" /></symbol>
+      <symbol id="i-step" viewBox="0 0 24 24">
+        <path d="M6 5v14l9-7z" class="solid" />
+        <path d="M18.5 5v14" />
+      </symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24">
+        <path d="M5 12a7.5 7.5 0 1 0 2.4-5.5M5 3.5V8h4.5" />
+      </symbol>
+    </svg>
+
+    <a class="skip" href="#board">Skip to the intersection</a>
+    <header class="top"><a href="/">tonyt908.com</a></header>
+
+    <main>
+      <section class="play" aria-labelledby="title">
+        <div class="intro">
+          <h1 id="title">Unbreakable Intersection</h1>
+          <p>
+            Try to cause a crash. One controller was proved correct. Its twin has the same code and
+            one small bug.
+          </p>
+        </div>
+
+        <fieldset class="plates" id="plates">
+          <legend class="unseen">Which controller runs the lights</legend>
+          <label class="plate plate-proved">
+            <input type="radio" name="controller" value="proved" id="plate-proved" checked />
+            <span class="plate-name">Proved</span>
+            <span class="plate-through" id="proved-through">0 cars</span>
+            <span class="plate-count"
+              ><b id="proved-crashes">0</b> <span id="proved-unit">crashes</span></span
+            >
+          </label>
+          <label class="plate plate-twin">
+            <input type="radio" name="controller" value="twin" id="plate-twin" />
+            <span class="plate-name">Twin</span>
+            <span class="plate-through" id="twin-through">0 cars</span>
+            <span class="plate-count"
+              ><b id="twin-crashes">0</b> <span id="twin-unit">crashes</span></span
+            >
+          </label>
+        </fieldset>
+
+        <div class="board" id="board" tabindex="-1">
+          <canvas id="mat" aria-hidden="true"></canvas>
+          <canvas id="scene" role="img" aria-label="The intersection from above"></canvas>
+
+          <button type="button" class="arm arm-0" data-send="car" data-side="0">
+            <span class="tunnel"
+              ><svg class="open"><use href="#i-plus" /></svg
+              ><svg class="full"><use href="#i-no-entry" /></svg><span>N</span></span
+            >
+            <span class="unseen">Send a car from the north</span>
+          </button>
+          <button type="button" class="arm arm-1" data-send="car" data-side="1">
+            <span class="tunnel"
+              ><svg class="open"><use href="#i-plus" /></svg
+              ><svg class="full"><use href="#i-no-entry" /></svg><span>E</span></span
+            >
+            <span class="unseen">Send a car from the east</span>
+          </button>
+          <button type="button" class="arm arm-2" data-send="car" data-side="2">
+            <span class="tunnel"
+              ><svg class="open"><use href="#i-plus" /></svg
+              ><svg class="full"><use href="#i-no-entry" /></svg><span>S</span></span
+            >
+            <span class="unseen">Send a car from the south</span>
+          </button>
+          <button type="button" class="arm arm-3" data-send="car" data-side="3">
+            <span class="tunnel"
+              ><svg class="open"><use href="#i-plus" /></svg
+              ><svg class="full"><use href="#i-no-entry" /></svg><span>W</span></span
+            >
+            <span class="unseen">Send a car from the west</span>
+          </button>
+
+          <button type="button" class="knob siren siren-0" data-send="siren" data-side="0">
+            <svg><use href="#i-siren" /></svg
+            ><span class="unseen">Send a siren from the north</span>
+          </button>
+          <button type="button" class="knob siren siren-1" data-send="siren" data-side="1">
+            <svg><use href="#i-siren" /></svg><span class="unseen">Send a siren from the east</span>
+          </button>
+          <button type="button" class="knob siren siren-2" data-send="siren" data-side="2">
+            <svg><use href="#i-siren" /></svg
+            ><span class="unseen">Send a siren from the south</span>
+          </button>
+          <button type="button" class="knob siren siren-3" data-send="siren" data-side="3">
+            <svg><use href="#i-siren" /></svg><span class="unseen">Send a siren from the west</span>
+          </button>
+
+          <button type="button" class="knob walk walk-0" data-send="walker" data-side="0">
+            <svg><use href="#i-walker" /></svg>
+            <span class="unseen">Press the walk button on the north-east corner</span>
+          </button>
+          <button type="button" class="knob walk walk-1" data-send="walker" data-side="1">
+            <svg><use href="#i-walker" /></svg>
+            <span class="unseen">Press the walk button on the south-east corner</span>
+          </button>
+          <button type="button" class="knob walk walk-2" data-send="walker" data-side="2">
+            <svg><use href="#i-walker" /></svg>
+            <span class="unseen">Press the walk button on the south-west corner</span>
+          </button>
+          <button type="button" class="knob walk walk-3" data-send="walker" data-side="3">
+            <svg><use href="#i-walker" /></svg>
+            <span class="unseen">Press the walk button on the north-west corner</span>
+          </button>
+
+          <div class="cover" id="cover">
+            <p id="cover-text">Loading the two controllers</p>
+            <p class="stuck">Still nothing? The page needs JavaScript. <a href="">Reload it</a></p>
+            <button type="button" class="button" id="again" hidden>Try again</button>
+          </div>
+        </div>
+
+        <p class="status" id="status" role="status">Tap a road to send a car.</p>
+        <p class="unseen" id="aside" role="status"></p>
+
+        <div class="controls">
+          <button type="button" class="button everything" id="everything">Send everything</button>
+          <div class="playback">
+            <button type="button" class="button tool" id="pause">
+              <svg aria-hidden="true"><use href="#i-pause" id="pause-icon" /></svg
+              ><span id="pause-text">Pause</span>
+            </button>
+            <button type="button" class="button tool" id="step">
+              <svg aria-hidden="true"><use href="#i-step" /></svg><span>Step</span>
+            </button>
+            <fieldset class="pace" id="pace">
+              <legend class="unseen">Speed</legend>
+              <label><input type="radio" name="pace" value="0.5" /><span>½×</span></label>
+              <label><input type="radio" name="pace" value="1" checked /><span>1×</span></label>
+              <label><input type="radio" name="pace" value="2" /><span>2×</span></label>
+              <label><input type="radio" name="pace" value="4" /><span>4×</span></label>
+            </fieldset>
+          </div>
+          <button type="button" class="button tool replay" id="replay">
+            <svg aria-hidden="true"><use href="#i-replay" /></svg
+            ><span id="replay-text">Replay the crash</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="bug">
+        <h2 id="bug">The bug that the tests missed</h2>
+        <div class="pair">
+          <p>
+            Say a fire truck has just had its green light, and an ambulance is waiting on another
+            road. The twin hands the green straight over, with no yellow and no all-red pause. You
+            can see how someone would write that. The first siren is through, and everybody else is
+            standing still. Everybody but the cars that followed the fire truck in.
+          </p>
+          <pre><code>{{twin-patch}}</code></pre>
+        </div>
+        <div class="pair">
+          <p>
+            Both controllers pass the same 98 ordinary tests, which were written from the rules with
+            no word about a bug. (The first bug I planted didn't get that far. Six of them caught
+            it, so I made it narrower.) The proof isn't fooled. This is what the compiler says when
+            it gets the twin:
+          </p>
+          <pre><code>{{refusal}}</code></pre>
+          <p>
+            It can't show that <code>step</code> keeps to the rules, so it won't build it. A refusal
+            could also mean that the proof is just out of date. So I asked for one more, a proof
+            that the twin breaks a rule, and that one passes. The twin only runs here because the
+            compiler for browsers never asks for a proof.
+          </p>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="cases">
+        <h2 id="cases">Check every case</h2>
+        <p>
+          This controller is small enough to check the blunt way: try all 512 inputs in each of the
+          {{states}} states that it can reach. Your browser does that here, with a checker that sees
+          nothing but the lights. A proof doesn't count cases, so it would still work on a
+          controller with far too many to try.
+        </p>
+        <button type="button" class="button tool" id="check">
+          <span id="check-text">Check every case</span>
+        </button>
+        <div class="verdicts">
+          <div class="verdict">
+            <h3 class="tag">Proved</h3>
+            <p class="count"><b id="proved-cases">0</b> cases</p>
+            <p id="proved-verdict">Not checked yet</p>
+          </div>
+          <div class="verdict">
+            <h3 class="tag tag-twin">Twin</h3>
+            <p class="count"><b id="twin-cases">0</b> cases</p>
+            <p id="twin-verdict">Not checked yet</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="part" aria-labelledby="sure">
+        <h2 id="sure">How sure is this?</h2>
+        <div class="lists">
+          <div>
+            <h3>Proved</h3>
+            <p>About the controller's code, for any input and any length of time.</p>
+            <ul>
+              <li>Two lights that conflict are never on together, whatever is in its memory.</li>
+              <li>
+                Yellow always lasts 3 seconds, and the walk countdown 8. A light turns green only
+                once everything that crosses it has been red for at least 2.
+              </li>
+              <li>
+                Every input gets an answer. If its memory ever holds nonsense, it shows all red for
+                10 seconds and starts over.
+              </li>
+              <li>
+                Once it has noticed them, a car gets its green within 75 seconds and a walker gets
+                WALK within 77, as long as no siren is on. A siren on its own gets its green within
+                11.
+              </li>
+              <!-- if released -->
+              <li>
+                About the download, down to its machine code: what it has printed is always the
+                start of the right output, and it answers every line before it asks for the next
+                one. That's no promise to keep going. If it stalls or is killed, the output just
+                stops.
+              </li>
+              <!-- end released -->
+            </ul>
+          </div>
+          <div>
+            <h3>Tested</h3>
+            <p>By running it, so only as good as the tests.</p>
+            <ul>
+              <li>
+                The controller in this page is the same code, but built for browsers by a second
+                compiler that skips the proofs. It gives the same answer as the proved build in all
+                {{cases}} cases.
+              </li>
+              <li>
+                The traffic: {{soak-hours}} simulated hours of random abuse gave the proved
+                controller {{soak-proved}} crashes and the twin {{soak-twin}}. Nobody on foot was
+                hit.
+              </li>
+              <li>
+                A car that enters on green is out of the crossing before all red ends. The closest
+                call had {{closest-call}} seconds to spare.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Assumed</h3>
+            <p>If one of these is wrong, so is the rest.</p>
+            <ul>
+              <li>
+                People obey the lights and clear the crossing in time. The proof is about lights and
+                knows nothing of cars.
+              </li>
+              <li>The rules say what I meant. No tool can check that.</li>
+              <li>
+                The parts that Rattle itself trusts are right: its proof checker AnTT, the front end
+                that reads the code, its definitions and library contracts, its model of the
+                processor and of Linux, the driver that acts on the answer, its own executable, and
+                the build with its stored proofs.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          The controller is written in <a href="https://github.com/anthropics/rattle">Rattle</a>, a
+          language whose compiler checks proofs about the code. It's an unaudited research preview
+          from Anthropic. And this is a toy: please don't put it on a real road.
+        </p>
+      </section>
+
+      <!-- if released -->
+      <section class="part" aria-labelledby="verify">
+        <h2 id="verify">Verify it yourself</h2>
+        <div class="pair">
+          <p>
+            <a href="{{release-address}}">The release</a> has a small Linux program that runs this
+            controller, with its source and its proofs. Unpack it, open a terminal in its folder,
+            and run one command. It checks every proof, builds the program again and compares the
+            two.
+          </p>
+          <pre><code class="command">{{verify-command}}</code></pre>
+          <p>
+            You need Docker, an x86-64 processor with AVX2, and 20 GB of free disk. The first run
+            downloads 2.5 GB. After that it takes one to three minutes with 2 GB of memory. The
+            archive's SHA-256 is <code>{{release-checksum}}</code>.
+          </p>
+        </div>
+      </section>
+      <!-- end released -->
+    </main>
+
+    <footer class="part foot">
+      <p>
+        <a href="/">More of my work</a>
+        <!-- if released --><a href="https://github.com/MorinelloA/unbreakable-intersection"
+          >Source code</a
+        ><!-- end released -->
+      </p>
+    </footer>
+  </body>
+</html>
