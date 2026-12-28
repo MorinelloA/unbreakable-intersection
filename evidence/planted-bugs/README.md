@@ -1,6 +1,6 @@
 # The planted bugs
 
-What Rattle said about each of 11 bugs, planted one at a time in a copy of the project. `npm run prove:bugs` does all of it again, and fails if a bug gets through.
+What Rattle said about each of 12 bugs, planted one at a time in a copy of the project. `npm run prove:bugs` does all of it again, and fails if a bug gets through.
 
 [untouched/untouched.txt](untouched/untouched.txt) is the same build with no bug, from the same run. It passes.
 
@@ -28,7 +28,7 @@ The inputs are the shortest that break the rule. They are in `bugs/NAME/Refuted.
 ## In `signal`
 
 - **`code.txt`:** the bug is in the code alone, and Rattle refuses it.
-- **`refuted.txt`:** a proof that a program breaks `signal`'s contract if it reads that input, prints those lines and exits with 0. This build has to pass.
+- **`refuted.txt`:** a proof that a program breaks `signal`'s contract if it does what this one does. This build has to pass.
 - **`run.txt`:** what the program with the bug does with that input. It's just that.
 
 | Bug | Input | What it does | What it should do |
@@ -36,3 +36,6 @@ The inputs are the shortest that break the rule. They are in `bugs/NAME/Refuted.
 | [It prints the lights from before the tick](signal-prints-stale-lights/) | Nine lines with no request, then one with a car on N/S left | Prints twelve R's, 11 times | Show a green left arrow on N and S in the last line |
 | [It skips a malformed line](signal-skips-malformed-lines/) | A line with just a `2` | Exits with 0 | Exit with 2 |
 | [It exits with 0 after half a line](signal-hides-a-cut-off-line/) | A `1` and nothing else | Exits with 0 | Exit with 2 |
+| [It prints nothing until something comes in](signal-starts-late/) | Nothing for 2 seconds | Prints nothing | Print the lights at the start |
+
+The last one is like the twin: tests that compare whole files would pass it, since what it prints is right, only late.

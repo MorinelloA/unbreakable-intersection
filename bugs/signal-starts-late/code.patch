@@ -1,0 +1,23 @@
+--- a/prover/signal/src/main.rt
++++ b/prover/signal/src/main.rt
+@@ -34,15 +34,19 @@
+     ensures io { elim result [ Ok _ ↦ specs.Exits 0 io.new | Err status ↦ specs.Exits status io.new ] }
+ {
+     let mut state = controller::start();
+-    print(state)?;
+     // The line that is being read: the value of its characters so far, and how many they are.
+     let (mut input, mut count) = (0, 0u32);
++    let mut has_started = false;
+     let mut buffer = [0; 4096];
+     loop {
+         let size = match io::read(INPUT, &mut buffer) {
+             Ok(size) => size,
+             Err(_) => return Err(FAILED),
+         };
++        if !has_started {
++            print(state)?;
++            has_started = true;
++        }
+         if size == 0 {
+             return if count == 0 { Ok(()) } else { Err(MALFORMED) };
+         }

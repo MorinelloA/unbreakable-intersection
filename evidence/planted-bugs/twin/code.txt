@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: eac87069-7e3f-47b9-85f2-f4ea7da41484
+INFO: Invocation ID: b20ee8c9-5199-4dec-a886-f82cd8cd240d
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -8,7 +8,6 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
-[20 / 22] [Prepa] Checking the theorem of //controller:controller
 [20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
 ERROR: /tmp/planted/controller/BUILD.bazel:3:15: Checking the theorem of //controller:controller failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //controller:controller) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name controller --output bazel-out/k8-fastbuild/bin/controller/controller.theorem --threads 12 --logic-hashes ... (remaining 97 arguments skipped)
 
@@ -127,7 +126,7 @@ error: `step` has goals that its tactic doesn't prove
 found 2 errors
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 9.043s, Critical Path: 8.76s
+INFO: Elapsed time: 8.372s, Critical Path: 8.09s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

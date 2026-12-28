@@ -1,0 +1,66 @@
+rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
+INFO: Invocation ID: 454008b8-bf48-4079-a98c-79b80f9004f7
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+Analyzing: target //signal:signal (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //signal:signal (2 packages loaded, 27 targets configured).
+[61 / 65] Checking the theorem of //signal:signal; 1s disk-cache, processwrapper-sandbox
+ERROR: /tmp/planted/signal/BUILD.bazel:3:14: Checking the theorem of //signal:signal failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //signal:signal) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name signal --output bazel-out/k8-fastbuild/bin/signal/signal.theorem --threads 12 --logic-hashes ... (remaining 125 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types first differ where one has `(io_before {𝓁} known.read.io).old` (expected), right after `Owes`, and the other has `known.io.old` (found)
+  --> signal/proofs/Lib.antt:59:8
+   |
+59 |   io = subst⁻¹ (λ s. Owes known.io.old (lamps s)) known.start-state.ensures.value ([], [], known.requires.io, omega);
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types first differ where one has `known.before.before.read.io`
+      (expected) and the other has `(known.before.before.at-read-requires.before.at-loop-buffer-init).before.io.old` (found)
+      expected type `Owes (io_before {𝓁} known.read.io).old (lamps known.loop-buffer.state)`, but this has type `Owes known.io.old (lamps known.start-state.result)`
+      (to paste this, add: from RattleGenerated.Logic.Special use io_before)
+
+error: record `Rattle.signal.crate.needs.run-known-1` has no field `print`
+  --> signal/proofs/Lib.antt:65:42
+   |
+65 |         (rw known.in_ok-print.is at known.print.ensures.io),
+   |                                          ^^^^^^
+      the fields that can be named here are `before`, `start-state`, `this-call`, `args`, `io`, `requires`, `target`, `target-width`, `wide_words`, `ranges`
+
+error: as printed, the two types first differ where one has `known.if-not-has_started.io` (expected), right after `Reading`, and the other has `known.read.io` (found)
+  --> signal/proofs/Lib.antt:82:53
+   |
+82 |           io = rw way.value-is (inl (refl, is_done (rw way.if-count-eq0.is at it) ended));
+   |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      expected type `Reading known.if-not-has_started.io (?1 this_target known way) (?2 this_target known way) 0 []`
+      but this has type `Reading known.read.io known.loop-buffer.state known.loop-buffer.input 0 []`
+      here `?1` is the implicit argument {state} of `is_done` (introduced at 82:44), `?2` is the implicit argument {input} of `is_done` (introduced at 82:44)
+      both types are shown computed, as a hole's goal is
+
+error: as printed, the two types first differ where one has `known.io.old` (expected), right after `SawEnd (io_after {𝓁}`, and the other has `known.loop-buffer.io` (found)
+  --> signal/proofs/Lib.antt:82:83
+   |
+82 |           io = rw way.value-is (inl (refl, is_done (rw way.if-count-eq0.is at it) ended));
+   |                                                                                   ^^^^^
+      expected type `SawEnd (io_after {𝓁} known.io.old known.if-not-has_started.io).new`, but this has type `SawEnd (io_after {𝓁} known.loop-buffer.io known.read.io).new`
+      (to paste this, add: from Rattle.signal.specs use SawEnd; from RattleGenerated.Logic.Special use io_after)
+
+error: as printed, the two types differ only where one has `known.if-not-has_started.io` (expected), right after `Reading`, and the other has `known.read.io` (found)
+  --> signal/proofs/Lib.antt:96:5
+   |
+96 |     subst (Reading _ _ _ _) same
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      computed as far as they go, the two types differ only where one has `known.if-not-has_started.io` (expected) and the other has `known.read.io` (found)
+      expected type `Reading known.if-not-has_started.io known.loop-buffer.state known.loop-buffer.input known.loop-buffer.count known.into_iter.result`
+      but this has type `Reading known.read.io known.loop-buffer.state known.loop-buffer.input known.loop-buffer.count known.into_iter.result`
+      the `_` at 96:22, 96:24 and 96:26 were given their values when the text at 97:8–97:101 was checked; and 1 more `_`
+      both types are shown computed, as a hole's goal is
+
+found 5 errors
+Target //signal:signal failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.577s, Critical Path: 3.24s
+INFO: 4 processes: 9 action cache hit, 2 internal, 2 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+rattle-check: REJECTED (exit 1): see the messages above.

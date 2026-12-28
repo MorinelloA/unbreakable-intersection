@@ -56,6 +56,6 @@ Each was worked out on paper first. The JavaScript model confirmed it by trying 
 | Folder                   | What it holds                                                                                  |
 | ------------------------ | ---------------------------------------------------------------------------------------------- |
 | `evidence/toolchain/`    | The first proof, the first refusal, and two identical builds                                   |
-| `evidence/planted-bugs/` | What Rattle said about each of the 11 planted bugs                                             |
+| `evidence/planted-bugs/` | What Rattle said about each of the 12 planted bugs                                             |
 | `evidence/verify/`       | The download's one command, on a good copy and on eight bad ones, and how much memory it needs |
 | `evidence/proved.json`   | Checksums of the proved source, its answers to every case, `signal`                            |

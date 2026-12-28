@@ -14,8 +14,9 @@
 #   code      The bug is in the code alone.
 #   refuted   signal without the bug, but with bugs/NAME/Refuted.antt. This one has to pass. It says that a
 #             program breaks signal's contract if it reads bugs/NAME/input.txt, prints certain lines and exits
-#             with 0.
-#   run       What the program with the bug prints for that input, and its exit code.
+#             with 0. With no input.txt, it says so of what the program does before anything comes in.
+#   run       What the program with the bug prints for that input, and its exit code. With no input.txt, it
+#             waits for 2 seconds, and 124 means that it was still waiting then.
 #
 # The name `untouched` builds signal, and the controller with it, as they are. prove-bugs.mjs runs this in the
 # proof image and judges what it writes to /out/NAME.
@@ -84,7 +85,11 @@ plant_in_signal() {
 
     sh /project/tools/prove/unproved.sh "$work/signal" "/tmp/$1"
     status=0
-    "/tmp/$1" < "$bug/input.txt" > "/out/$1/run.txt" || status=$?
+    if [ -f "$bug/input.txt" ]; then
+        "/tmp/$1" < "$bug/input.txt" > "/out/$1/run.txt" || status=$?
+    else
+        sleep 3 | timeout 2 "/tmp/$1" > "/out/$1/run.txt" || status=$?
+    fi
     echo "exit $status" >> "/out/$1/run.txt"
 }
 

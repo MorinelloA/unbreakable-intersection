@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 6ffe4bcb-0482-4ea9-91dc-bb6078ddc9b4
+INFO: Invocation ID: cc03f598-b52e-4a88-8bb0-314c652eb8eb
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -7,7 +7,6 @@ Analyzing: target //controller:controller (1 packages loaded, 0 targets configur
 Analyzing: target //controller:controller (1 packages loaded, 0 targets configured)
 
 INFO: Analyzed target //controller:controller (1 packages loaded, 17 targets configured).
-[12 / 22] Running the object step of @rattle//library/core:core; 0s disk-cache, processwrapper-sandbox ... (6 actions, 5 running)
 [19 / 22] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox
 [20 / 22] [Prepa] Checking the theorem of //controller:controller
 [20 / 22] Checking the theorem of //controller:controller; 1s disk-cache, processwrapper-sandbox
@@ -79,7 +78,7 @@ error: `is_over` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 9.333s, Critical Path: 8.94s
+INFO: Elapsed time: 7.758s, Critical Path: 7.37s
 INFO: 10 processes: 3 internal, 7 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

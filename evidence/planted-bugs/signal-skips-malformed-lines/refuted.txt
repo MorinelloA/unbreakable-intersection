@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 13ff07d9-3741-47f2-bb55-9b9484a5b619
+INFO: Invocation ID: 35315542-6001-4ee2-b8c2-54ebe50dc60e
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -11,7 +11,8 @@ INFO: Analyzed target //signal:signal (2 packages loaded, 28 targets configured)
 INFO: Found 1 target...
 Target //signal:signal up-to-date:
   bazel-bin/signal/signal
-INFO: Elapsed time: 5.097s, Critical Path: 4.57s
+INFO: Elapsed time: 4.519s, Critical Path: 4.11s
 INFO: 4 processes: 12 action cache hit, 1 disk cache hit, 1 internal, 2 processwrapper-sandbox.
 INFO: Build completed successfully, 4 total actions
+INFO: 
 rattle-check: OK: every proof obligation was discharged.

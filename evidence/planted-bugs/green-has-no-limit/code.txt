@@ -1,5 +1,5 @@
 rattle-check: mode: PROVED. The build fails if any proof obligation is not discharged.
-INFO: Invocation ID: 0a5c0a25-97c5-4e12-ab6d-ca24e96cc678
+INFO: Invocation ID: 490fb2ba-4bff-4849-aa0e-e2a440bf5b97
 Computing main repo mapping: 
 Loading: 
 Loading: 0 packages loaded
@@ -94,7 +94,7 @@ error: `is_go_over` has goals that its tactic doesn't prove
 found 1 error
 Target //controller:controller failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 6.895s, Critical Path: 6.60s
+INFO: Elapsed time: 7.019s, Critical Path: 6.69s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 rattle-check: REJECTED (exit 1): see the messages above.

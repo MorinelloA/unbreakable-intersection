@@ -75,7 +75,7 @@ describe("the planted bugs", () => {
 });
 
 describe("the bugs in signal", () => {
-  const signalBug = { name: "a-bug", bug: "It hides something", lines: 1 };
+  const signalBug = { name: "a-bug", bug: "It hides something", lines: 1, code: 0 };
   const outputs = {
     code: "error: no such field\n  --> signal/proofs/Lib.antt:9:1\n\nfound 1 error\n",
     refuted: `${ACCEPTED}\n`,
@@ -113,6 +113,12 @@ describe("the bugs in signal", () => {
       expect(read(`bugs/${name}/Refuted.antt`)).toContain(`bytes_in 0 calls ≡ [ ${bytes} ]`);
     },
   );
+
+  it("signal-starts-late was run with no input, like in its counterexample", () => {
+    expect(existsSync("bugs/signal-starts-late/input.txt")).toBe(false);
+    const claim = 'is_transfer "read" 0 first ≡ true → Answering [ first ] → ⊥';
+    expect(read("bugs/signal-starts-late/Refuted.antt")).toContain(claim);
+  });
 
   it("signal-prints-stale-lights was run with the inputs in its counterexample", () => {
     const folder = "bugs/signal-prints-stale-lights";

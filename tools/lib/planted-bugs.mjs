@@ -65,7 +65,8 @@ export const PLANTED_BUGS = [
  * @typedef {object} SignalBug
  * @property {string} name Its folder in `bugs/`.
  * @property {string} bug
- * @property {number} lines How many lines it prints for its input. Every light in them is red.
+ * @property {number} lines How many lines it prints when it's run. Every light in them is red.
+ * @property {number} code How that run ends. 124 means that it was still waiting when its time was up.
  */
 
 /** @type {readonly SignalBug[]} */
@@ -74,9 +75,21 @@ export const SIGNAL_BUGS = [
     name: "signal-prints-stale-lights",
     bug: "It prints the lights from before the tick",
     lines: 11,
+    code: 0,
   },
-  { name: "signal-skips-malformed-lines", bug: "It skips a malformed line", lines: 1 },
-  { name: "signal-hides-a-cut-off-line", bug: "It exits with 0 after half a line", lines: 1 },
+  { name: "signal-skips-malformed-lines", bug: "It skips a malformed line", lines: 1, code: 0 },
+  {
+    name: "signal-hides-a-cut-off-line",
+    bug: "It exits with 0 after half a line",
+    lines: 1,
+    code: 0,
+  },
+  {
+    name: "signal-starts-late",
+    bug: "It prints nothing until something comes in",
+    lines: 0,
+    code: 124,
+  },
 ];
 
 /** What a build says when Rattle accepts it. */
@@ -114,7 +127,7 @@ export function problemsWith({ claim, place }, { code, both, refuted }, countere
  * @param {{ code: string, refuted: string, run: string }} outputs
  * @returns {string[]} What's wrong.
  */
-export function problemsWithSignal({ lines }, { code, refuted, run }) {
+export function problemsWithSignal(bug, { code, refuted, run }) {
   const expected = [
     {
       ok: !code.includes(ACCEPTED) && code.includes("--> signal/proofs/Lib.antt:"),
@@ -122,7 +135,7 @@ export function problemsWithSignal({ lines }, { code, refuted, run }) {
     },
     { ok: refuted.includes(ACCEPTED), problem: "refuted: the counterexample didn't pass" },
     {
-      ok: run === `${"RRRRRRRRRRRR\n".repeat(lines)}exit 0\n`,
+      ok: run === `${"RRRRRRRRRRRR\n".repeat(bug.lines)}exit ${bug.code}\n`,
       problem: "run: the program did something else than the counterexample says",
     },
   ];

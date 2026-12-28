@@ -1,0 +1,34 @@
+-- Its first call is a read. So it prints nothing until something comes in.
+
+from Prim.Native.Nat use suc, ℕ, ◌<◌
+from Rattle.controller.specs use after, history, lamps, start
+from Rattle.signal.specs use Answering, IsUpToDate, line, lines
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from native.List use length, length-append
+from std.Bool use true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+has_a_line : (inputs : List ℕ) → 0 < length (lines (history start inputs))
+has_a_line [] = omega
+has_a_line (input ∷ earlier) =
+    omega only
+      (length-append (lines (history start earlier)) (line (lamps (after start (input ∷ earlier)))))
+
+only_a_read :
+    (earlier : List Exchange) (first last : Exchange)
+    → earlier ++ [ last ] ≡ [ first ]
+    → is_transfer "read" 0 first ≡ true
+    → (is_transfer "read" 0 last ≡ true → IsUpToDate earlier)
+    → ⊥
+only_a_read [] first last is is_read asks =
+    let same : last ≡ first = cc only is in
+    let (inputs, _, _, (answers, _), _) = asks (ap (is_transfer "read" 0) same ∙ is_read) in
+    absurd (omega only (ap length answers.has_printed, has_a_line inputs))
+only_a_read (_ ∷ others) _ last is _ _ =
+    absurd (omega only (ap length is, length-append others [ last ]))
+
+refuted : (first : Exchange) → is_transfer "read" 0 first ≡ true → Answering [ first ] → ⊥
+refuted first is_read it =
+    let (earlier, last, is, (asks, _)) = it.in_time in
+    only_a_read earlier first last is is_read asks
