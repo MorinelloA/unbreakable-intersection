@@ -1,0 +1,32 @@
+# Installed and built
+node_modules/
+dist/
+coverage/
+reports/
+.stryker-tmp/
+out/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Published as a GitHub release, not as part of the repo
+release/*.tar.gz
+
+# The write-up belongs to another site
+portfolio/
+
+# Local tool settings and IDE state
+.claude/
+.vscode/
+.idea/
+
+# Secrets (none are needed, but never commit one)
+.env
+.env.*
+
+# Logs and OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

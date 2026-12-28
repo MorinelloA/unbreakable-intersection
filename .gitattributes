@@ -1,0 +1,13 @@
+# Linux line endings everywhere. The proofs and verify.sh run in a Linux container,
+# and a Windows checkout would otherwise change them.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.wasm binary
+*.gz binary
+*.mp4 binary
+*.webm binary
