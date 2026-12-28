@@ -33,7 +33,7 @@
     "licenses": "npm query \"*\" | node tools/checks/licenses.mjs",
     "scan": "node tools/checks/scan.mjs",
     "mutation": "stryker run",
-    "check:full": "npm run check && node tools/run-together.mjs audit:deps licenses scan"
+    "check:full": "npm run check && node tools/run-together.mjs audit:deps licenses scan soak mutation && npm run e2e"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

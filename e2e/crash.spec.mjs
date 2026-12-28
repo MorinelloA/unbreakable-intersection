@@ -41,7 +41,8 @@ test("the replay crashes the twin, and not the proved controller", async ({ page
   );
   await expect(page.locator("#twin-crashes")).toHaveText("2");
   await expect(page.locator("#proved-crashes")).toHaveText("0");
-  await expect(page.locator("#proved-through")).toHaveText("8 cars");
+  // The replay sends eight, and then the usual traffic is back.
+  await expect(page.locator("#proved-through")).toHaveText(/^(?:[89]|\d\d+) cars$/);
 });
 
 test("a tap on each kind of button sends one", async ({ page, hasTouch }) => {

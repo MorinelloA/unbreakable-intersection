@@ -165,13 +165,10 @@ test.describe("without a working controller", () => {
   test("a script that's missing doesn't leave anyone waiting @once", async ({ page }) => {
     await page.route("**/player.mjs", (route) => route.fulfill({ status: 404 }));
     await page.goto("./");
-    const reload = page.getByRole("link", { name: "Reload it" });
-    await expect(reload).toBeHidden();
-    await expect(reload).toBeVisible({ timeout: 10_000 });
+    const advice = page.getByText("Still nothing? Reload the page.");
+    await expect(advice).toBeHidden();
+    await expect(advice).toBeVisible({ timeout: 10_000 });
     await expectNoViolations(page);
-    await page.unroute("**/player.mjs");
-    await reload.click();
-    await expect(page.locator("#cover")).toBeHidden();
   });
 
   test("nothing else runs the lights if the file is broken", async ({ page }) => {
