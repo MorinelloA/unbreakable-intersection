@@ -1,6 +1,6 @@
 # The download's one command
 
-What the one command said on December 27, 2026, about a good copy of the download, twice, and about eight bad ones. `npm run try:verify` does all of it again.
+What the one command said on December 28, 2026, about a good copy of the download, twice, and about eight bad ones. `npm run try:verify` does all of it again.
 
 | Copy                                                                          | Exit code | What it says                                          |
 | ----------------------------------------------------------------------------- | --------- | ----------------------------------------------------- |
@@ -19,7 +19,7 @@ Exit code 1 is a verdict: the program or its source isn't what it claims to be. 
 
 "Proofs switched off" means `proved = False` in both build files, which Rattle's build would obey. `verify.sh` writes its own build files, so it makes no difference.
 
-The build with only 600 MB of memory skips `verify.sh`'s own check of the memory, to see what running out looks like. It must never look like a refused proof.
+When memory runs out, the system kills the build. The test does that itself, 10 seconds in, because a build with little memory can also go on for a very long time instead. It must never look like a refused proof.
 
 ## How long it takes
 
@@ -29,7 +29,7 @@ On 8 processor threads:
 | --- | --- |
 | 19 GB | 41 to 96 seconds, depending on how busy the disk is |
 | 3 GB | 99 seconds |
-| 2 GB | 109 to 150 seconds |
+| 2 GB | 57 to 190 seconds |
 | 1 GB | Not done after 4 minutes, when it was stopped by hand |
 
 The image is a 2.5 GB download and takes 12 GB on the disk. The check writes another 8 GB while it runs, and Docker deletes that at the end.

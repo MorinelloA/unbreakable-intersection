@@ -55,6 +55,7 @@ function switchProofsOff(folder) {
  * @property {((folder: string) => void)[]} [change] What's done to the copy first.
  * @property {string[]} [options] More options for `docker run`.
  * @property {string} [image]
+ * @property {boolean} [isKilled] Whether the build is killed after 10 seconds.
  */
 
 /** @type {Case} */
@@ -88,13 +89,16 @@ const refused = [
   },
 ];
 
-/** @type {Case} */
-const starved = {
+/**
+ * When memory runs out, the system kills the build. A low limit doesn't always get there: the build can also go
+ * on for a very long time, reading the same files again and again. So this one is killed by hand.
+ * @type {Case}
+ */
+const killed = {
   name: "runs-out-of-memory",
   code: 2,
   last: "FAIL: the build stopped before Rattle could decide",
-  change: [edit("verify.sh", (text) => text.replace(/^memory_needed=.*/m, "memory_needed=1"))],
-  options: ["--memory", "600m", "--memory-swap", "600m"],
+  isKilled: true,
 };
 
 /** @type {Case[]} */
@@ -126,7 +130,7 @@ const stopped = [
   },
 ];
 
-const cases = [good, frugal, ...refused, starved, ...stopped];
+const cases = [good, frugal, ...refused, killed, ...stopped];
 /** @type {string[]} */
 const problems = [];
 
@@ -166,7 +170,9 @@ async function shareContainer(copies) {
   const container = (await run("docker", command)).output.trim();
   try {
     for (const one of copies) {
-      await attempt(one, ["exec", container, "sh", `/copies/${one.name}/verify.sh`]);
+      const verify = `sh /copies/${one.name}/verify.sh`;
+      const command = one.isKilled ? `(sleep 10; pkill -KILL java) & ${verify}` : verify;
+      await attempt(one, ["exec", container, "sh", "-c", command]);
     }
   } finally {
     await run("docker", ["rm", "--force", container]);
@@ -176,8 +182,8 @@ async function shareContainer(copies) {
 await Promise.all(stopped.map((one) => attempt(one, alone(one))));
 await attempt(good, alone(good));
 await attempt(frugal, alone(frugal));
-await shareContainer(refused);
-await attempt(starved, alone(starved));
+// The killed one goes first, before the others leave a cache that would make it finish too soon.
+await shareContainer([killed, ...refused]);
 
 if (problems.length > 0) {
   console.error(`\nFAILED:\n${problems.join("\n")}`);

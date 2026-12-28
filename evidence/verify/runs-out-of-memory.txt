@@ -1,22 +1,22 @@
 Rattle is checking every proof and building signal. This takes one to three minutes.
-[26 / 65] Checking the logic of @rattle//bazel:checked_logic; 0s disk-cache
-[27 / 65] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
-[29 / 65] Checking the contracts of @rattle//library/core:core; 1s disk-cache
-[33 / 65] [Sched] Checking the theorem of //controller:controller.tests ... (7 actions, 0 running)
-[34 / 65] [Sched] Checking the theorem of //controller:controller.tests ... (6 actions, 0 running)
-[38 / 65] [Sched] Checking the theorem of //controller:controller.tests ... (6 actions, 0 running)
-[39 / 65] [Sched] Checking the theorem of //controller:controller.tests; 4s ... (8 actions, 0 running)
-[40 / 65] Checking the contracts of //controller:controller; 0s disk-cache, processwrapper-sandbox ... (7 actions, 1 running)
-[45 / 65] Checking the contracts of //controller:controller; 1s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[47 / 65] Checking the contracts of //controller:controller; 3s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[47 / 65] Checking the contracts of //controller:controller; 15s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[48 / 65] Checking the contracts of //controller:controller; 28s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[48 / 65] Checking the contracts of //controller:controller; 30s disk-cache, processwrapper-sandbox ... (6 actions, 1 running)
-[49 / 65] Checking the contracts of //controller:controller; 31s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[49 / 65] Checking the contracts of //controller:controller; 42s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
-[50 / 65] Checking the contracts of //controller:controller; 48s disk-cache, processwrapper-sandbox ... (5 actions, 1 running)
+Extracting Bazel installation...
+Starting local Bazel server (9.3.1) and connecting to it...
+INFO: Invocation ID: 9bfb1467-16cf-41e9-924f-6c3e37491219
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //signal:signal (5 packages loaded)
+Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
+Analyzing: target //signal:signal (5 packages loaded, 6 targets configured)
 
-Server terminated abruptly (error code: 14, error message: 'Socket closed', log file: '/home/ubuntu/.cache/bazel/_bazel_ubuntu/908aee38677d1e408340881f75ad1c32/server/jvm.out')
+Analyzing: target //signal:signal (54 packages loaded, 4519 targets configured)
+
+Analyzing: target //signal:signal (114 packages loaded, 4553 targets configured)
+
+Analyzing: target //signal:signal (165 packages loaded, 8018 targets configured)
+
+
+Server terminated abruptly (error code: 14, error message: 'Socket closed', log file: '/home/ubuntu/.cache/bazel/_bazel_ubuntu/b471cfca741b88ae45d4ff32c7a7b7e0/server/jvm.out')
 
 rattle-build: build failed (exit 37): see the messages above.
 FAIL: the build stopped before Rattle could decide, perhaps for lack of memory
