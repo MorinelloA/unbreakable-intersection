@@ -1,0 +1,158 @@
+-- What each function of `src/lib.rt` computes, function by function. `docs/rules.md` says it in words.
+
+from Prim.Native.Nat use bit_or, min, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+
+abbrev pub has : (bits index : ℕ) → Bool
+has bits index = eqb (bits / 2 ^ index % 2) 1
+
+abbrev pub without : (bits index : ℕ) → ℕ
+without bits index = cond (has bits index) (bits - 2 ^ index) bits
+
+-- A state is one number with five parts. The stages are N/S left, N/S straight, E/W left, E/W straight, Walk,
+-- a siren's on N, E, S and W, and Restart. The phases are Go, Clearing and All red.
+abbrev pub pack : (stage phase ticks last waiting : ℕ) → ℕ
+pack stage phase ticks last waiting = waiting + 32 * (last + 5 * (ticks + 13 * (phase + 3 * stage)))
+
+abbrev pub stage_of : (state : ℕ) → ℕ
+stage_of state = state / 6240
+
+abbrev pub phase_of : (state : ℕ) → ℕ
+phase_of state = state / 2080 % 3
+
+-- For how many ticks the phase has lasted, with this one. A Go stops counting at 12.
+abbrev pub ticks_of : (state : ℕ) → ℕ
+ticks_of state = state / 160 % 13
+
+-- The request that was served last.
+abbrev pub last_of : (state : ℕ) → ℕ
+last_of state = state / 32 % 5
+
+-- One bit for each request that waits.
+abbrev pub waiting_of : (state : ℕ) → ℕ
+waiting_of state = state % 32
+
+abbrev pub start : ℕ
+start = pack 9 2 1 4 0
+
+abbrev pub clearing_ticks : (stage : ℕ) → ℕ
+clearing_ticks stage = cond (eqb stage 4) 8 3
+
+abbrev pub all_red_ticks : (stage : ℕ) → ℕ
+all_red_ticks stage = cond (eqb stage 9) 10 2
+
+abbrev pub longest : (stage phase : ℕ) → ℕ
+longest stage phase =
+    cond (eqb phase 0) (cond (eqb stage 4) 5 12)
+      (cond (eqb phase 1) (clearing_ticks stage) (all_red_ticks stage))
+
+-- The states that a run from `start` can reach.
+abbrev pub is_reached : (stage phase ticks last waiting : ℕ) → Bool
+is_reached stage phase ticks last waiting =
+    not (eqb ticks 0 || ltb (longest stage phase) ticks)
+    && cond (eqb stage 9) (eqb phase 2 && eqb last 4 && (ltb 1 ticks || eqb waiting 0))
+      (cond (leb 5 stage) true
+        (eqb last stage && ((eqb phase 2 || (eqb phase 1 && ltb 1 ticks)) || not (has waiting stage))))
+
+abbrev pub valid : (state : ℕ) → Bool
+valid state =
+    ltb state 62400
+    && is_reached (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+
+-- The lights of a stage, each worth one.
+abbrev pub lights : (stage : ℕ) → ℕ
+lights stage =
+    cond (eqb stage 0) (4 * (1 + 4096))
+      (cond (eqb stage 1) (1 + 4096)
+        (cond (eqb stage 2) (4 * (64 + 262144))
+          (cond (eqb stage 3) (64 + 262144)
+            (cond (eqb stage 4) (16 * (1 + 64 + 4096 + 262144))
+              (cond (eqb stage 5) (5 * 1)
+                (cond (eqb stage 6) (5 * 64)
+                  (cond (eqb stage 7) (5 * 4096) (cond (eqb stage 8) (5 * 262144) 0))))))))
+
+abbrev pub shown : (stage phase : ℕ) → ℕ
+shown stage phase = cond (eqb phase 0) (2 * lights stage) (cond (eqb phase 1) (lights stage) 0)
+
+abbrev pub lamps : (state : ℕ) → ℕ
+lamps state = cond (valid state) (shown (stage_of state) (phase_of state)) 0
+
+abbrev pub remember : (stage phase waiting asked : ℕ) → ℕ
+remember stage phase waiting asked =
+    cond (eqb phase 0) (bit_or waiting (without asked stage)) (bit_or waiting asked)
+
+abbrev pub has_straight_green : (stage sirens : ℕ) → Bool
+has_straight_green stage sirens =
+    cond (eqb stage 1) (has sirens 0 || has sirens 2)
+      (cond (eqb stage 3) (has sirens 1 || has sirens 3) (leb 5 stage && has sirens (stage - 5)))
+
+abbrev pub is_go_over : (stage ticks waiting asked sirens : ℕ) → Bool
+is_go_over stage ticks waiting asked sirens =
+    cond (eqb sirens 0)
+      (cond (eqb stage 4) (leb 5 ticks)
+        (cond (leb 5 stage) (leb 4 ticks)
+          (not (eqb waiting 0) && leb 4 ticks && (leb 12 ticks || not (has asked stage)))))
+      (not (has_straight_green stage sirens))
+
+abbrev pub is_over : (stage phase ticks waiting asked sirens : ℕ) → Bool
+is_over stage phase ticks waiting asked sirens =
+    cond (eqb phase 0) (is_go_over stage ticks waiting asked sirens)
+      (cond (eqb phase 1) (leb (clearing_ticks stage) ticks) (leb (all_red_ticks stage) ticks))
+
+abbrev pub first_siren : (sirens : ℕ) → ℕ
+first_siren sirens = cond (has sirens 0) 0 (cond (has sirens 1) 1 (cond (has sirens 2) 2 3))
+
+abbrev pub next_request : (last waiting : ℕ) → ℕ
+next_request last waiting =
+    cond (has waiting ((last + 1) % 5)) ((last + 1) % 5)
+      (cond (has waiting ((last + 2) % 5)) ((last + 2) % 5)
+        (cond (has waiting ((last + 3) % 5)) ((last + 3) % 5)
+          (cond (has waiting ((last + 4) % 5)) ((last + 4) % 5) last)))
+
+abbrev pub choose : (stage ticks last waiting sirens : ℕ) → ℕ
+choose stage ticks last waiting sirens =
+    cond (eqb sirens 0)
+      (cond (eqb waiting 0) (pack stage 2 ticks last waiting)
+        (pack (next_request last waiting) 0 1 (next_request last waiting)
+          (without waiting (next_request last waiting))))
+      (pack (5 + first_siren sirens) 0 1 last waiting)
+
+-- What follows a phase that has lasted long enough.
+abbrev pub move_on : (stage phase ticks last waiting sirens : ℕ) → ℕ
+move_on stage phase ticks last waiting sirens =
+    cond (eqb phase 0) (pack stage 1 1 last waiting)
+      (cond (eqb phase 1) (pack stage 2 1 last waiting) (choose stage ticks last waiting sirens))
+
+-- `waiting` already has this tick's requests.
+abbrev pub next : (stage phase ticks last waiting asked sirens : ℕ) → ℕ
+next stage phase ticks last waiting asked sirens =
+    cond (is_over stage phase ticks waiting asked sirens)
+      (move_on stage phase ticks last waiting sirens)
+      (pack stage phase (cond (ltb ticks 12) (ticks + 1) 12) last waiting)
+
+-- An input's lowest five bits are requests, and the next four are the arms whose siren is on.
+abbrev pub requests_in : (input : ℕ) → ℕ
+requests_in input = input % 32
+
+abbrev pub sirens_in : (input : ℕ) → ℕ
+sirens_in input = input / 32 % 16
+
+abbrev pub step : (state input : ℕ) → ℕ
+step state input =
+    cond (valid state)
+      (next (stage_of state) (phase_of state) (ticks_of state) (last_of state)
+        (remember (stage_of state) (phase_of state) (waiting_of state) (requests_in input))
+        (requests_in input) (sirens_in input))
+      start
+
+-- The state after a list of inputs, the latest first.
+abbrev pub after : (state : ℕ) (inputs : List ℕ) → ℕ
+after state [] = state
+after state (input ∷ earlier) = step (after state earlier) input
+
+-- What the lights showed on each tick of that run, the latest first.
+abbrev pub history : (state : ℕ) (inputs : List ℕ) → List ℕ
+history state [] = lamps state ∷ []
+history state (input ∷ earlier) = lamps (after state (input ∷ earlier)) ∷ history state earlier

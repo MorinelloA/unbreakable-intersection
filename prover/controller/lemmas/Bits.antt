@@ -1,0 +1,55 @@
+-- The five bits of the requests that wait. There are only 32 such numbers, so most facts are computed.
+
+from Prim.Native.Nat use bit_or, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Signal use has, remember, without
+from native.Bits use bit_or-lt-two-pow
+from native.Bool use all_below, eqb, ltb, ltb-eq-true_iff, of_all_below
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Path use refl, ◌≡◌
+
+pub without_small : (bits index : ℕ) → bits < 32 → without bits index < 32
+without_small bits index b = so (has bits index)
+  where
+    so : (x : Bool) → cond x (bits - 2 ^ index) bits < 32
+    so true = omega b
+    so false = b
+
+pub remember_small :
+    (stage phase waiting asked : ℕ)
+    → waiting < 32
+    → asked < 32
+    → remember stage phase waiting asked < 32
+remember_small stage phase waiting asked w a = so (eqb phase 0)
+  where
+    so : (x : Bool) → cond x (bit_or waiting (without asked stage)) (bit_or waiting asked) < 32
+    so true = bit_or-lt-two-pow 5 waiting (without asked stage) w (without_small asked stage a)
+    so false = bit_or-lt-two-pow 5 waiting asked w a
+
+abbrev is_ignored : (index waiting asked : ℕ) → Bool
+is_ignored index waiting asked =
+    has waiting index || not (has (bit_or waiting (without asked index)) index)
+
+-- While a stage is in Go, its own request doesn't start to wait.
+pub own_ignored :
+    (index waiting asked : ℕ)
+    → index < 5
+    → waiting < 32
+    → asked < 32
+    → has waiting index ≡ false
+    → has (bit_or waiting (without asked index)) index ≡ false
+own_ignored index waiting asked i w a none =
+    let indices = of_all_below 5 (λ i. all_below 32 (λ j. all_below 32 (λ k. is_ignored i j k))) refl index i in
+    let waits = of_all_below 32 (λ j. all_below 32 (λ k. is_ignored index j k)) indices waiting w in
+    so (has waiting index) _ none (of_all_below 32 (λ k. is_ignored index waiting k) waits asked a)
+  where
+    so : (x y : Bool) → x ≡ false → (x || not y) ≡ true → y ≡ false
+    so x y = grind_qf
+
+-- A request that is served doesn't wait any more.
+pub served_gone : (bits index : ℕ) → bits < 32 → index < 5 → has (without bits index) index ≡ false
+served_gone bits index b i =
+    let all_bits = of_all_below 32 (λ j. all_below 5 (λ k. not (has (without j k) k))) refl bits b in
+    so _ (of_all_below 5 (λ k. not (has (without bits k) k)) all_bits index i)
+  where
+    so : (x : Bool) → not x ≡ true → x ≡ false
+    so x = grind_qf

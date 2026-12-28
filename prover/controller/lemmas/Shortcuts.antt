@@ -1,0 +1,179 @@
+-- B. On every run from `start`, each light keeps to `Follows`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Lemmas.Lights use color_shown, is_lit, lit_clearing, shade
+from Rattle.controller.specs.Lemmas.Moves use Fits, Move, fits, move
+from Rattle.controller.specs.Rules use Follows, NoShortcuts, clearing, color, conflict, run
+from Rattle.controller.specs.Signal use
+    after, all_red_ticks, clearing_ticks, history, lamps, phase_of, shown, stage_of, start, step, ticks_of, valid
+from native.Bool use eqb, leb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+-- How the state's count of ticks fits what the lights showed, up to now.
+pub record Kept (state : ℕ) (showed : List ℕ) : Type 0 where
+  pub yellows :
+      phase_of state ≡ 1
+      → (light : ℕ)
+      → light < 12
+      → is_lit (stage_of state) light ≡ true
+      → run light 1 showed ≡ ticks_of state
+  pub reds : phase_of state ≡ 2 → (light : ℕ) → light < 12 → ticks_of state ≤ run light 0 showed
+
+pub color_lamps :
+    (state light : ℕ)
+    → valid state ≡ true
+    → light < 12
+    → color (lamps state) light ≡ cond (is_lit (stage_of state) light) (shade (phase_of state)) 0
+color_lamps state light v l =
+    let f = fits state v in
+    rw v (color_shown (stage_of state) (phase_of state) light f.stage_fits f.phase_fits l)
+
+-- One light, over one step. It shows `old` and then `new`.
+follows :
+    (stage phase ticks next light old new : ℕ) (rest : List ℕ)
+    → stage < 10
+    → light < 12
+    → Move stage phase ticks next
+    → phase < 3
+    → color old light ≡ cond (is_lit stage light) (shade phase) 0
+    → new ≡ cond (is_lit (stage_of next) light) (shade (phase_of next)) 0
+    → (phase ≡ 1 → is_lit stage light ≡ true → run light 1 (old ∷ rest) ≡ ticks)
+    → (phase ≡ 2 → (other : ℕ) → other < 12 → ticks ≤ run other 0 (old ∷ rest))
+    → Follows light new (old ∷ rest)
+follows stage phase ticks next light old new rest s l m p was is yellows reds = record {
+  is_color = grind_qf only is;
+  after_green = grind_qf (m.from_go);
+  in_yellow = grind_qf (m.from_clearing, lit_clearing stage light s l);
+  after_yellow = grind_qf (m.from_clearing, lit_clearing stage light s l);
+  to_yellow = grind_qf (m.from_go, m.from_clearing, m.from_all_red);
+  to_green = λ green none other clash.
+    let other_light : other < 12 = grind_qf only clash in
+    let long : (phase ≡ 2) × (2 ≤ ticks) = grind_qf (m.from_go, m.from_clearing, m.from_all_red) in
+    let red : ticks ≤ run other 0 (old ∷ rest) = reds long.0 other other_light in
+    omega only (long.1, red);
+}
+
+-- What the run says of the next state, once it has shown its lights.
+kept_next :
+    (state next : ℕ) (rest : List ℕ)
+    → valid state ≡ true
+    → Move (stage_of state) (phase_of state) (ticks_of state) next
+    → Kept state (lamps state ∷ rest)
+    → Kept next (lamps next ∷ lamps state ∷ rest)
+kept_next state next rest v m k = record {
+  yellows = λ clears light l lit.
+    let f = fits state v in
+    let was = color_lamps state light v l in
+    let is = color_lamps next light m.is_valid l in
+    let before = k.yellows in
+    grind_qf only (clears, lit, was, is, f.phase_fits, m.from_go, m.from_clearing, m.from_all_red,
+      λ (p : phase_of state ≡ 1) (q : is_lit (stage_of state) light ≡ true). before p light l q);
+  reds = λ stops light l.
+    let f = fits state v in
+    let was = color_lamps state light v l in
+    let is = color_lamps next light m.is_valid l in
+    grind_qf only (stops, was, is, f.phase_fits, m.from_go, m.from_clearing, m.from_all_red,
+      λ (p : phase_of state ≡ 2). k.reds p light l);
+}
+
+-- One tick more, for all the lights.
+follow_next :
+    (state next : ℕ) (rest : List ℕ)
+    → valid state ≡ true
+    → Move (stage_of state) (phase_of state) (ticks_of state) next
+    → Kept state (lamps state ∷ rest)
+    → (light : ℕ)
+    → light < 12
+    → Follows light (color (lamps next) light) (lamps state ∷ rest)
+follow_next state next rest v m k light l =
+    let f = fits state v in
+    follows (stage_of state) (phase_of state) (ticks_of state) next light (lamps state)
+      (color (lamps next) light) rest f.stage_fits l m f.phase_fits (color_lamps state light v l)
+      (color_lamps next light m.is_valid l) (λ p. k.yellows p light l) k.reds
+
+record Reached (inputs : List ℕ) : Type 0 where
+  is_valid : valid (after start inputs) ≡ true
+  is_kept : Kept (after start inputs) (history start inputs)
+  no_shortcuts : NoShortcuts (history start inputs)
+
+at_start : (light : ℕ) → light < 12 → color (lamps start) light ≡ 0
+at_start light l = grind_qf only (color_lamps start light refl l)
+
+reached : (inputs : List ℕ) → Reached inputs
+reached [] = record {
+  is_valid = refl;
+  is_kept = record {
+    yellows = λ no. absurd omega;
+    reds = λ _ light l. grind_qf only (at_start light l);
+  };
+  no_shortcuts = (λ light l. rw (at_start light l) (nothing_before light), tt);
+}
+  where
+    nothing_before : (light : ℕ) → Follows light 0 []
+    nothing_before light = record {
+      is_color = omega;
+      after_green = λ no. absurd omega;
+      in_yellow = λ no. absurd omega;
+      after_yellow = λ _. refl;
+      to_yellow = λ no. absurd omega;
+      to_green = λ no. absurd omega;
+    }
+reached (input ∷ []) =
+    let before = reached [] in
+    let m = move start input before.is_valid in
+    record {
+      is_valid = m.is_valid;
+      is_kept = kept_next start (step start input) [] before.is_valid m before.is_kept;
+      no_shortcuts =
+        (follow_next start (step start input) [] before.is_valid m before.is_kept, before.no_shortcuts);
+    }
+reached (input ∷ earlier ∷ others) =
+    let before = reached (earlier ∷ others) in
+    let state = after start (earlier ∷ others) in
+    let m = move state input before.is_valid in
+    record {
+      is_valid = m.is_valid;
+      is_kept = kept_next state (step state input) (history start others) before.is_valid m before.is_kept;
+      no_shortcuts =
+        (follow_next state (step state input) (history start others) before.is_valid m before.is_kept,
+          before.no_shortcuts);
+    }
+
+pub no_shortcuts : (inputs : List ℕ) → NoShortcuts (history start inputs)
+no_shortcuts inputs = (reached inputs).no_shortcuts
+
+pub stays_valid : (inputs : List ℕ) → valid (after start inputs) ≡ true
+stays_valid inputs = (reached inputs).is_valid
+
+-- The restart. Whatever comes in, its first ten ticks show only red.
+restarting :
+    (inputs : List ℕ)
+    → length inputs < 10
+    → (stage_of (after start inputs) ≡ 9)
+      × (phase_of (after start inputs) ≡ 2)
+      × (ticks_of (after start inputs) ≡ length inputs + 1)
+restarting [] _ = (refl, refl, refl)
+restarting (input ∷ earlier) few =
+    let before = restarting earlier omega in
+    let m = move (after start earlier) input (stays_valid earlier) in
+    let early : ticks_of (after start earlier) < all_red_ticks (stage_of (after start earlier)) =
+      rw (before.0, before.2) omega in
+    let now = m.from_early_red before.1 early in
+    (now.0 ∙ before.0, now.1, now.2 ∙ grind_qf only before.2)
+
+pub restart_is_red : (inputs : List ℕ) → length inputs < 10 → lamps (after start inputs) ≡ 0
+restart_is_red inputs few =
+    let now = restarting inputs few in
+    rw (stays_valid inputs, now.0, now.1) refl
+
+-- C. Any two numbers lead to a state that a run can reach.
+pub step_valid : (state input : ℕ) → valid (step state input) ≡ true
+step_valid state input = so (valid state) refl
+  where
+    so : (v : Bool) → valid state ≡ v → valid (step state input) ≡ true
+    so true v = (move state input v).is_valid
+    so false v = rw v refl

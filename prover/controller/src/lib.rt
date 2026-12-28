@@ -37,17 +37,23 @@ const CROSSWALK: u32 = 16;
 /// Each state is a number below this.
 const STATES: u32 = 62400;
 
-/// The first of the restart's ten ticks.
+/// The first of the restart's ten ticks. For any inputs that follow, of any number, no light ever takes a
+/// shortcut, and the first ten ticks show only red.
 pub fn start() -> u32
     ensures value { result ≡ specs.start }
+    ensures no_shortcuts { (inputs : List ℕ) → specs.NoShortcuts (specs.history result inputs) }
+    ensures restart { (inputs : List ℕ) → length inputs < 10 → specs.lamps (specs.after result inputs) ≡ 0 }
 {
     pack(RESTART, ALL_RED, 1, WALK, 0)
 }
 
 /// The state one second later. The input's lowest five bits are requests, and the next four are the arms
-/// whose siren is on. The rest don't count.
+/// whose siren is on. The rest don't count. Any two numbers will do: a state that no run can reach starts
+/// over.
 pub fn step(state: u32, input: u32) -> u32
     ensures value { result ≡ specs.step state input }
+    ensures valid { specs.valid result ≡ true }
+    ensures starts_over { specs.valid state ≡ false → result ≡ specs.start }
 {
     if !is_valid(state) {
         return start();
@@ -67,8 +73,11 @@ pub fn step(state: u32, input: u32) -> u32
 }
 
 /// What the twelve lights show. Each has two bits: 0 is red, 1 is yellow or a countdown, 2 is green or WALK.
+/// Whatever the state, no two lights that conflict are on.
 pub fn lamps(state: u32) -> u32
     ensures value { result ≡ specs.lamps state }
+    ensures no_conflicts { specs.NoConflicts result }
+    ensures all_red { specs.valid state ≡ false → result ≡ 0 }
 {
     if !is_valid(state) {
         return 0;

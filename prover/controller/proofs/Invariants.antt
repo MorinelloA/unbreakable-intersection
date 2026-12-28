@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.controller.crate.given use next_request-given
+from Rattle.controller.specs use has
+from std.Bool use Bool, false
+from std.Path use ◌≡◌
+
+-- None of the requests that the loop has looked at waits.
+abbrev pub next_request {𝓁} : next_request-given {𝓁, _}
+next_request = record {
+  loop-offset = λ now.
+    (1 ≤ now.offset) × (now.offset ≤ 5)
+    × (1 < now.offset → has now.waiting ((now.last + 1) % 5) ≡ false)
+    × (2 < now.offset → has now.waiting ((now.last + 2) % 5) ≡ false)
+    × (3 < now.offset → has now.waiting ((now.last + 3) % 5) ≡ false)
+    × (4 < now.offset → has now.waiting ((now.last + 4) % 5) ≡ false);
+  loop-offset-measure = λ now. 5 - now.offset;
+}

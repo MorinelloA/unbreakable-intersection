@@ -1,0 +1,38 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from Rattle.controller.crate.needs use
+    lamps-returns-clause-no_conflicts-goal, start-returns-clause-no_shortcuts-goal,
+    start-returns-clause-restart-goal, step-returns-clause-valid-goal,
+    step-returns-then-not-is_over-clause-valid-goal
+from Rattle.controller.specs use lamps, step
+from Rattle.controller.specs.Lemmas.Lights use lamps_apart
+from Rattle.controller.specs.Lemmas.Shortcuts use no_shortcuts, restart_is_red, step_valid
+from Rattle.core.specs.Lemmas.Auto use with_powers
+from std.Path use ◌≡◌
+
+-- The tactic proves that each function computes what `specs/Signal.antt` says. What follows from that is
+-- proved in `lemmas/`, and is only cited here.
+pub ruleset default_tactic = (with_powers)
+
+pub start-returns-clause-no_shortcuts {𝓁} : start-returns-clause-no_shortcuts-goal {𝓁}
+start-returns-clause-no_shortcuts known inputs = rw known.pack.ensures.value (no_shortcuts inputs)
+
+pub start-returns-clause-restart {𝓁} : start-returns-clause-restart-goal {𝓁}
+start-returns-clause-restart known inputs few = rw known.pack.ensures.value (restart_is_red inputs few)
+
+pub step-returns-then-not-is_over-clause-valid {𝓁} : step-returns-then-not-is_over-clause-valid-goal {𝓁}
+step-returns-then-not-is_over-clause-valid known =
+    let value : known.pack.result ≡ step known.args.state known.args.input = grind_qf in
+    rw value (step_valid known.args.state known.args.input)
+
+pub step-returns-clause-valid {𝓁} : step-returns-clause-valid-goal {𝓁}
+step-returns-clause-valid known =
+    let value : known.match-phase.value ≡ step known.args.state known.args.input = grind_qf in
+    rw value (step_valid known.args.state known.args.input)
+
+pub lamps-returns-clause-no_conflicts {𝓁} : lamps-returns-clause-no_conflicts-goal {𝓁}
+lamps-returns-clause-no_conflicts known =
+    let value : known.match-phase_of.value ≡ lamps known.args.state = grind_qf in
+    rw value (lamps_apart known.args.state)

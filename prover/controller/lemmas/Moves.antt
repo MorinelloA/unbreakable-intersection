@@ -1,0 +1,336 @@
+-- What one step can do to a valid state, said in terms of its parts.
+
+from Prim.Native.Nat use bit_or, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Lemmas.Bits use
+    own_ignored, remember_small, served_gone, without_small
+from Rattle.controller.specs.Signal use
+    all_red_ticks, clearing_ticks, first_siren, has, is_over, is_reached, last_of, longest, next,
+    next_request, pack, phase_of, remember, stage_of, start, step, ticks_of, valid, waiting_of,
+    without
+from native.Bool use eqb, leb, ltb
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌∙◌, ◌≡◌
+
+-- That each part has room in a state.
+pub record Fits (stage phase ticks last waiting : ℕ) : Type 0 where
+  pub stage_fits : stage < 10
+  pub phase_fits : phase < 3
+  pub ticks_fit : ticks < 13
+  pub last_fits : last < 5
+  pub waiting_fits : waiting < 32
+
+-- That a state has these parts.
+pub record Has (state stage phase ticks last waiting : ℕ) : Type 0 where
+  pub stage_is : stage_of state ≡ stage
+  pub phase_is : phase_of state ≡ phase
+  pub ticks_is : ticks_of state ≡ ticks
+  pub last_is : last_of state ≡ last
+  pub waiting_is : waiting_of state ≡ waiting
+
+pub unpacked :
+    (stage phase ticks last waiting : ℕ)
+    → Fits stage phase ticks last waiting
+    → Has (pack stage phase ticks last waiting) stage phase ticks last waiting
+unpacked stage phase ticks last waiting f = record {
+  stage_is = omega (f.phase_fits, f.ticks_fit, f.last_fits, f.waiting_fits);
+  phase_is = omega (f.phase_fits, f.ticks_fit, f.last_fits, f.waiting_fits);
+  ticks_is = omega (f.ticks_fit, f.last_fits, f.waiting_fits);
+  last_is = omega (f.last_fits, f.waiting_fits);
+  waiting_is = omega f.waiting_fits;
+}
+
+pub valid_pack :
+    (stage phase ticks last waiting : ℕ)
+    → Fits stage phase ticks last waiting
+    → is_reached stage phase ticks last waiting ≡ true
+    → valid (pack stage phase ticks last waiting) ≡ true
+valid_pack stage phase ticks last waiting f reached =
+    let h = unpacked stage phase ticks last waiting f in
+    let small : ltb (pack stage phase ticks last waiting) 62400 ≡ true =
+      grind_qf only (f.stage_fits, f.phase_fits, f.ticks_fit, f.last_fits, f.waiting_fits) in
+    rw (small, h.stage_is, h.phase_is, h.ticks_is, h.last_is, h.waiting_is) reached
+
+pub fits : (state : ℕ) → valid state ≡ true
+    → Fits (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+fits state v =
+    let small : state < 62400 = grind_qf only v in
+    record {
+      stage_fits = omega only small;
+      phase_fits = omega;
+      ticks_fit = omega;
+      last_fits = omega;
+      waiting_fits = omega;
+    }
+
+pub reached : (state : ℕ) → valid state ≡ true
+    → is_reached (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state) ≡ true
+reached state v = so (ltb state 62400) _ v
+  where
+    so : (x y : Bool) → (x && y) ≡ true → y ≡ true
+    so x y = grind_qf
+
+-- What one step does to the parts that the lights depend on.
+pub record Move (stage phase ticks next : ℕ) : Type 0 where
+  pub from_go :
+      phase ≡ 0
+      → (stage_of next ≡ stage)
+        × ((phase_of next ≡ 0) ⊎ ((phase_of next ≡ 1) × (ticks_of next ≡ 1)))
+  pub from_clearing :
+      phase ≡ 1
+      → (stage_of next ≡ stage)
+        × (((phase_of next ≡ 1) × (ticks_of next ≡ ticks + 1) × (ticks < clearing_ticks stage))
+          ⊎ ((phase_of next ≡ 2) × (ticks_of next ≡ 1) × (ticks ≡ clearing_ticks stage)))
+  pub from_all_red :
+      phase ≡ 2
+      → ((phase_of next ≡ 2) × (ticks_of next ≤ ticks + 1)) ⊎ ((phase_of next ≡ 0) × (2 ≤ ticks))
+  pub from_early_red :
+      phase ≡ 2
+      → ticks < all_red_ticks stage
+      → (stage_of next ≡ stage) × (phase_of next ≡ 2) × (ticks_of next ≡ ticks + 1)
+  pub is_valid : valid next ≡ true
+
+move_go :
+    (stage ticks last waiting asked sirens : ℕ)
+    → Fits stage 0 ticks last waiting
+    → asked < 32
+    → is_reached stage 0 ticks last waiting ≡ true
+    → Move stage 0 ticks (next stage 0 ticks last (remember stage 0 waiting asked) asked sirens)
+move_go stage ticks last waiting asked sirens f a r =
+    so (is_over stage 0 ticks (remember stage 0 waiting asked) asked sirens) refl
+  where
+    kept : remember stage 0 waiting asked < 32
+    kept = remember_small stage 0 waiting asked f.waiting_fits a
+    own : (stage < 5) → has waiting stage ≡ false → has (remember stage 0 waiting asked) stage ≡ false
+    own s none = own_ignored stage waiting asked s f.waiting_fits a none
+    so :
+        (over : Bool)
+        → is_over stage 0 ticks (remember stage 0 waiting asked) asked sirens ≡ over
+        → Move stage 0 ticks
+          (cond over (pack stage 1 1 last (remember stage 0 waiting asked))
+            (pack stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked)))
+    so true e =
+        let g : Fits stage 1 1 last (remember stage 0 waiting asked) = record {
+          stage_fits = f.stage_fits;
+          phase_fits = omega;
+          ticks_fit = omega;
+          last_fits = f.last_fits;
+          waiting_fits = kept;
+        } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ _. (h.stage_is, inr (h.phase_is, h.ticks_is));
+          from_clearing = λ no. absurd omega;
+          from_all_red = λ no. absurd omega;
+          from_early_red = λ no. absurd omega;
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only (r, own));
+        }
+    so false e =
+        let g : Fits stage 0 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 0 waiting asked) =
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ _. (h.stage_is, inl h.phase_is);
+          from_clearing = λ no. absurd omega;
+          from_all_red = λ no. absurd omega;
+          from_early_red = λ no. absurd omega;
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only (r, e, own));
+        }
+
+move_clearing :
+    (stage ticks last waiting asked sirens : ℕ)
+    → Fits stage 1 ticks last waiting
+    → asked < 32
+    → is_reached stage 1 ticks last waiting ≡ true
+    → Move stage 1 ticks (next stage 1 ticks last (remember stage 1 waiting asked) asked sirens)
+move_clearing stage ticks last waiting asked sirens f a r =
+    so (leb (clearing_ticks stage) ticks) refl
+  where
+    kept : remember stage 1 waiting asked < 32
+    kept = remember_small stage 1 waiting asked f.waiting_fits a
+    so :
+        (over : Bool)
+        → leb (clearing_ticks stage) ticks ≡ over
+        → Move stage 1 ticks
+          (cond over (pack stage 2 1 last (remember stage 1 waiting asked))
+            (pack stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked)))
+    so true e =
+        let g : Fits stage 2 1 last (remember stage 1 waiting asked) = record {
+          stage_fits = f.stage_fits;
+          phase_fits = omega;
+          ticks_fit = omega;
+          last_fits = f.last_fits;
+          waiting_fits = kept;
+        } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ no. absurd omega;
+          from_clearing = λ _. (h.stage_is, inr (h.phase_is, h.ticks_is, grind_qf only (r, e)));
+          from_all_red = λ no. absurd omega;
+          from_early_red = λ no. absurd omega;
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only r);
+        }
+    so false e =
+        let early : ticks < clearing_ticks stage = grind_qf only e in
+        let count : cond (ltb ticks 12) (ticks + 1) 12 ≡ ticks + 1 = grind_qf only early in
+        let g : Fits stage 1 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 1 waiting asked) =
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ no. absurd omega;
+          from_clearing = λ _. (h.stage_is, inl (h.phase_is, h.ticks_is ∙ count, early));
+          from_all_red = λ no. absurd omega;
+          from_early_red = λ no. absurd omega;
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only (r, early));
+        }
+
+pub first_siren_small : (sirens : ℕ) → first_siren sirens < 4
+first_siren_small sirens = grind_qf
+
+pub next_request_small : (last waiting : ℕ) → last < 5 → next_request last waiting < 5
+next_request_small last waiting l = grind_qf
+
+move_all_red :
+    (stage ticks last waiting asked sirens : ℕ)
+    → Fits stage 2 ticks last waiting
+    → asked < 32
+    → is_reached stage 2 ticks last waiting ≡ true
+    → Move stage 2 ticks (next stage 2 ticks last (remember stage 2 waiting asked) asked sirens)
+move_all_red stage ticks last waiting asked sirens f a r =
+    so (leb (all_red_ticks stage) ticks) (eqb sirens 0) (eqb (remember stage 2 waiting asked) 0) refl
+  where
+    kept : remember stage 2 waiting asked < 32
+    kept = remember_small stage 2 waiting asked f.waiting_fits a
+    so :
+        (over quiet nobody : Bool)
+        → leb (all_red_ticks stage) ticks ≡ over
+        → Move stage 2 ticks
+          (cond over
+            (cond quiet
+              (cond nobody (pack stage 2 ticks last (remember stage 2 waiting asked))
+                (pack (next_request last (remember stage 2 waiting asked)) 0 1
+                  (next_request last (remember stage 2 waiting asked))
+                  (without (remember stage 2 waiting asked)
+                    (next_request last (remember stage 2 waiting asked)))))
+              (pack (5 + first_siren sirens) 0 1 last (remember stage 2 waiting asked)))
+            (pack stage 2 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 2 waiting asked)))
+    so false _ _ e =
+        let early : ticks < all_red_ticks stage = grind_qf only e in
+        let g : Fits stage 2 (cond (ltb ticks 12) (ticks + 1) 12) last (remember stage 2 waiting asked) =
+          record {
+            stage_fits = f.stage_fits;
+            phase_fits = omega;
+            ticks_fit = grind_qf;
+            last_fits = f.last_fits;
+            waiting_fits = kept;
+          } in
+        let h = unpacked _ _ _ _ _ g in
+        let count : cond (ltb ticks 12) (ticks + 1) 12 ≤ ticks + 1 = grind_qf only early in
+        record {
+          from_go = λ no. absurd omega;
+          from_clearing = λ no. absurd omega;
+          from_all_red = λ _. inl (h.phase_is, rw h.ticks_is count);
+          from_early_red = λ _ _. (h.stage_is, h.phase_is, h.ticks_is ∙ grind_qf only early);
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only (r, early));
+        }
+    so true true true e =
+        let g : Fits stage 2 ticks last (remember stage 2 waiting asked) = record {
+          stage_fits = f.stage_fits;
+          phase_fits = omega;
+          ticks_fit = f.ticks_fit;
+          last_fits = f.last_fits;
+          waiting_fits = kept;
+        } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ no. absurd omega;
+          from_clearing = λ no. absurd omega;
+          from_all_red = λ _. inl (h.phase_is, rw h.ticks_is omega);
+          from_early_red = λ _ early. absurd (grind_qf only (e, early));
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only (r, e));
+        }
+    so true true false e =
+        let request : next_request last (remember stage 2 waiting asked) < 5 =
+          next_request_small last (remember stage 2 waiting asked) f.last_fits in
+        let gone = served_gone (remember stage 2 waiting asked)
+          (next_request last (remember stage 2 waiting asked)) kept request in
+        to_go (next_request last (remember stage 2 waiting asked))
+          (without (remember stage 2 waiting asked) (next_request last (remember stage 2 waiting asked)))
+          request (without_small _ _ kept) gone e
+      where
+        to_go :
+            (new rest : ℕ)
+            → new < 5
+            → rest < 32
+            → has rest new ≡ false
+            → leb (all_red_ticks stage) ticks ≡ true
+            → Move stage 2 ticks (pack new 0 1 new rest)
+        to_go new rest n small gone e =
+            let g : Fits new 0 1 new rest = record {
+              stage_fits = omega;
+              phase_fits = omega;
+              ticks_fit = omega;
+              last_fits = n;
+              waiting_fits = small;
+            } in
+            let h = unpacked _ _ _ _ _ g in
+            record {
+              from_go = λ no. absurd omega;
+              from_clearing = λ no. absurd omega;
+              from_all_red = λ _. inr (h.phase_is, grind_qf only e);
+              from_early_red = λ _ early. absurd (grind_qf only (e, early));
+              is_valid = valid_pack _ _ _ _ _ g (grind_qf only (n, gone));
+            }
+    so true false _ e =
+        let siren : first_siren sirens < 4 = first_siren_small sirens in
+        let g : Fits (5 + first_siren sirens) 0 1 last (remember stage 2 waiting asked) = record {
+          stage_fits = omega only siren;
+          phase_fits = omega;
+          ticks_fit = omega;
+          last_fits = f.last_fits;
+          waiting_fits = kept;
+        } in
+        let h = unpacked _ _ _ _ _ g in
+        record {
+          from_go = λ no. absurd omega;
+          from_clearing = λ no. absurd omega;
+          from_all_red = λ _. inr (h.phase_is, grind_qf only e);
+          from_early_red = λ _ early. absurd (grind_qf only (e, early));
+          is_valid = valid_pack _ _ _ _ _ g (grind_qf only siren);
+        }
+
+pub move :
+    (state input : ℕ)
+    → valid state ≡ true
+    → Move (stage_of state) (phase_of state) (ticks_of state) (step state input)
+move state input v =
+    rw v
+      (by_phase (stage_of state) (phase_of state) (ticks_of state) (last_of state) (waiting_of state)
+        (input % 32) (input / 32 % 16) (fits state v) omega (reached state v))
+  where
+    by_phase :
+        (stage phase ticks last waiting asked sirens : ℕ)
+        → Fits stage phase ticks last waiting
+        → asked < 32
+        → is_reached stage phase ticks last waiting ≡ true
+        → Move stage phase ticks (next stage phase ticks last (remember stage phase waiting asked) asked sirens)
+    by_phase stage zero ticks last waiting asked sirens f a r =
+        move_go stage ticks last waiting asked sirens f a r
+    by_phase stage (suc zero) ticks last waiting asked sirens f a r =
+        move_clearing stage ticks last waiting asked sirens f a r
+    by_phase stage (suc (suc zero)) ticks last waiting asked sirens f a r =
+        move_all_red stage ticks last waiting asked sirens f a r
+    by_phase stage (suc (suc (suc phase))) ticks last waiting asked sirens f a r =
+        absurd (omega f.phase_fits)

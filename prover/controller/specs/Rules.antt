@@ -1,0 +1,79 @@
+-- What must always hold at the intersection, said only in terms of what comes in and what the lights show.
+-- Nothing here knows of the controller's states or timers, so a wrong timer can't make a rule look kept.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from native.Bool use eqb, ltb
+from native.List use length
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- What the lights show on one tick is a number with two bits for each light. The lights are numbered arm by
+-- arm, in the order N, E, S, W. Each arm has its straight light first, then its left arrow, then its
+-- crosswalk, so there are twelve.
+abbrev pub color : (lamps light : ℕ) → ℕ
+color lamps light = lamps / 4 ^ light % 4
+
+abbrev pub red : ℕ
+red = 0
+
+-- Or a crosswalk's countdown.
+abbrev pub yellow : ℕ
+yellow = 1
+
+-- Or a crosswalk's WALK.
+abbrev pub green : ℕ
+green = 2
+
+abbrev pub is_crosswalk : (light : ℕ) → Bool
+is_crosswalk light = eqb (light % 3) 2
+
+-- Two car lights may be on together if they're on one arm, or if they face each other and are both straight
+-- or both left. Crosswalks may be on together, but never with a car light.
+abbrev pub conflict : (a b : ℕ) → Bool
+conflict a b =
+    ltb a 12 && ltb b 12
+    && cond (is_crosswalk a || is_crosswalk b)
+      (not (is_crosswalk a && is_crosswalk b))
+      (not (eqb (a / 3) (b / 3) || (eqb (a / 3 % 2) (b / 3 % 2) && eqb (a % 3) (b % 3))))
+
+-- A. No conflicts. Of two lights that conflict, one is red.
+abbrev pub NoConflicts : (lamps : ℕ) → Type 0
+NoConflicts lamps =
+    (a b : ℕ) → conflict a b ≡ true → (color lamps a ≡ red) ⊎ (color lamps b ≡ red)
+
+-- For how many ticks in a row, up to the latest, a light has shown a color. The list has what the lights
+-- showed on each tick so far, the latest first.
+abbrev pub run : (light shade : ℕ) → List ℕ → ℕ
+run light shade [] = 0
+run light shade (lamps ∷ earlier) =
+    cond (eqb (color lamps light) shade) (suc (run light shade earlier)) 0
+
+-- How many ticks a yellow lasts, or a countdown.
+abbrev pub clearing : (light : ℕ) → ℕ
+clearing light = cond (is_crosswalk light) 8 3
+
+-- What a light may show now, after all that the lights showed earlier.
+pub record Follows (light now : ℕ) (earlier : List ℕ) : Type 0 where
+  pub is_color : now ≤ green
+  -- Green goes on, or goes to yellow.
+  pub after_green : 0 < run light green earlier → (now ≡ green) ⊎ (now ≡ yellow)
+  -- Yellow lasts exactly as long as it should, and then it's red.
+  pub in_yellow : 0 < run light yellow earlier → run light yellow earlier < clearing light → now ≡ yellow
+  pub after_yellow : run light yellow earlier ≡ clearing light → now ≡ red
+  -- Yellow only ever comes from green.
+  pub to_yellow : now ≡ yellow → (0 < run light green earlier) ⊎ (0 < run light yellow earlier)
+  -- When a light turns green, every light that conflicts with it has been red for the 2 ticks before.
+  pub to_green :
+      now ≡ green
+      → run light green earlier ≡ 0
+      → (other : ℕ)
+      → conflict light other ≡ true
+      → 2 ≤ run other red earlier
+
+-- B. No shortcuts. Each light followed that on every tick so far.
+abbrev pub NoShortcuts : List ℕ → Type 0
+NoShortcuts [] = Unit
+NoShortcuts (now ∷ earlier) =
+    ((light : ℕ) → light < 12 → Follows light (color now light) earlier) × NoShortcuts earlier

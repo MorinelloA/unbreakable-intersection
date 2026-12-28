@@ -1,0 +1,97 @@
+-- Which lights each stage turns on. There are only 10 stages and 12 lights, so these facts are computed.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.controller.specs.Rules use NoConflicts, clearing, color, conflict
+from Rattle.controller.specs.Signal use
+    clearing_ticks, lamps, lights, phase_of, shown, stage_of, valid
+from native.Bool use all_below, eqb, eqb-eq-true_iff, ltb, of_all_below
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌≡◌
+
+-- Whether a light is one of a stage's.
+abbrev pub is_lit : (stage light : ℕ) → Bool
+is_lit stage light = eqb (color (lights stage) light) 1
+
+abbrev pub shade : (phase : ℕ) → ℕ
+shade phase = cond (eqb phase 0) 2 (cond (eqb phase 1) 1 0)
+
+abbrev is_shaded : (stage phase light : ℕ) → Bool
+is_shaded stage phase light =
+    eqb (color (shown stage phase) light) (cond (is_lit stage light) (shade phase) 0)
+
+-- A stage's lights show its phase's color, and the others are red.
+pub color_shown :
+    (stage phase light : ℕ)
+    → stage < 10
+    → phase < 3
+    → light < 12
+    → color (shown stage phase) light ≡ cond (is_lit stage light) (shade phase) 0
+color_shown stage phase light s p l =
+    let stages = of_all_below 10 (λ i. all_below 3 (λ j. all_below 12 (λ k. is_shaded i j k))) refl stage s in
+    let phases = of_all_below 3 (λ j. all_below 12 (λ k. is_shaded stage j k)) stages phase p in
+    (eqb-eq-true_iff _ _).0 (of_all_below 12 (λ k. is_shaded stage phase k) phases light l)
+
+abbrev is_apart : (stage a b : ℕ) → Bool
+is_apart stage a b = not (conflict a b && (is_lit stage a && is_lit stage b))
+
+-- No two of a stage's lights conflict.
+pub lit_apart :
+    (stage a b : ℕ)
+    → stage < 10
+    → conflict a b ≡ true
+    → is_lit stage a ≡ true
+    → is_lit stage b ≡ false
+lit_apart stage a b s clash lit =
+    let a_light : a < 12 = grind_qf only clash in
+    let b_light : b < 12 = grind_qf only clash in
+    let stages = of_all_below 10 (λ i. all_below 12 (λ j. all_below 12 (λ k. is_apart i j k))) refl stage s in
+    let firsts = of_all_below 12 (λ j. all_below 12 (λ k. is_apart stage j k)) stages a a_light in
+    let both = of_all_below 12 (λ k. is_apart stage a k) firsts b b_light in
+    apart_so (conflict a b) (is_lit stage a) (is_lit stage b) clash lit both
+  where
+    apart_so : (x y z : Bool) → x ≡ true → y ≡ true → not (x && (y && z)) ≡ true → z ≡ false
+    apart_so x y z = grind_qf
+
+-- A, for the lights of a stage.
+pub shown_apart : (stage phase : ℕ) → stage < 10 → phase < 3 → NoConflicts (shown stage phase)
+shown_apart stage phase s p a b clash =
+    let a_light : a < 12 = grind_qf only clash in
+    let b_light : b < 12 = grind_qf only clash in
+    so (is_lit stage a) (is_lit stage b) (lit_apart stage a b s clash) (color_shown stage phase a s p a_light)
+      (color_shown stage phase b s p b_light)
+  where
+    so :
+        (y z : Bool) {c d : ℕ}
+        → (y ≡ true → z ≡ false)
+        → c ≡ cond y (shade phase) 0
+        → d ≡ cond z (shade phase) 0
+        → (c ≡ 0) ⊎ (d ≡ 0)
+    so false z apart is_a is_b = inl is_a
+    so true false apart is_a is_b = inr is_b
+    so true true apart is_a is_b = absurd (grind_qf only (apart refl))
+
+-- A stage's yellow or countdown lasts as long as each of its lights needs.
+pub lit_clearing :
+    (stage light : ℕ)
+    → stage < 10
+    → light < 12
+    → is_lit stage light ≡ true
+    → clearing light ≡ clearing_ticks stage
+lit_clearing stage light s l lit =
+    let stages = of_all_below 10 (λ i. all_below 12 (λ j. fits i j)) refl stage s in
+    so (is_lit stage light) lit (of_all_below 12 (λ j. fits stage j) stages light l)
+  where
+    fits : (i j : ℕ) → Bool
+    fits i j = not (is_lit i j) || eqb (clearing j) (clearing_ticks i)
+    so : (x : Bool) → x ≡ true → (not x || eqb (clearing light) (clearing_ticks stage)) ≡ true
+        → clearing light ≡ clearing_ticks stage
+    so x = grind_qf
+
+-- A, for any number at all.
+pub lamps_apart : (state : ℕ) → NoConflicts (lamps state)
+lamps_apart state = so (valid state) refl
+  where
+    so : (v : Bool) → valid state ≡ v → NoConflicts (cond v (shown (stage_of state) (phase_of state)) 0)
+    so true v = shown_apart (stage_of state) (phase_of state) (grind_qf only v) omega
+    so false v = shown_apart 9 2 omega omega
